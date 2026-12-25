@@ -1,0 +1,174 @@
+import { $, t, el, button, fmt, send, errorText, translate } from './common.js';
+import { lineChart, monthBars } from './charts.js';
+
+translate();
+const symbol = new URLSearchParams(location.search).get('s');
+const RANGES = [['range1y', 365], ['range3y', 1096], ['range5y', 1827], ['rangeAll', Infinity]];
+
+// Charts are drawn to the current width; redraw them when the window changes size.
+const redraw = new Map();
+addEventListener('resize', () => redraw.forEach((draw) => draw()));
+
+const tableRow = (cells, tag = 'td') => el('tr', '', ...cells.map((c) => (c instanceof Node ? c : el(tag, '', c))));
+
+async function header() {
+  const reply = await send({ type: 'list' });
+  const items = reply.ok ? reply.data : [];
+  $('tickers').replaceChildren(...items.map((w) => {
+    const link = el('a', w.symbol === symbol ? 'current' : '', w.symbol);
+    link.href = `?s=${encodeURIComponent(w.symbol)}`;
+    return link;
+  }));
+  const item = items.find((w) => w.symbol === symbol);
+  $('title').textContent = item ? symbol : t('dataTitle');
+  $('exchange').textContent = item && item.exchange !== 'unknown' ? item.exchange : '';
+  document.title = `${item ? `${symbol} · ` : ''}${t('appName')}`;
+  return item;
+}
+
+function showQuality(item, rows, events, error) {
+  if (!rows.length) {
+    $('quality').textContent = t('noHistory');
+  } else {
+    const count = (check) => rows.filter((r) => r.check === check).length;
+    const years = ((Date.parse(rows.at(-1).date) - Date.parse(rows[0].date)) / 31_557_600_000).toFixed(1);
+    $('quality').textContent = [
+      t('span', fmt.date(rows[0].date), fmt.date(rows.at(-1).date), years, rows.length),
+      t('quality', count('matched'), count('mismatch'), count('unchecked')),
+      `${t('source')} ${rows.at(-1).source.toUpperCase()}`,
+      t('updated', fmt.time(Math.max(...rows.slice(-5).map((r) => r.fetchedAt)))),
+    ].join(' · ') + (count('mismatch') ? `. ${t('mismatchNote')}` : '');
+  }
+  const warnings = [];
+  if (error) warnings.push(`${errorText(error)} ${t('showingStored')}`);
+  if (item.status === 'unavailable') warnings.push(t('unavailableLong'));
+  if (rows.length && Date.parse(rows.at(-1).date) - Date.parse(rows[0].date) < 364 * 86_400_000) warnings.push(t('shortSpan'));
+  if (rows.slice(-250).some((r) => r.check === 'mismatch')) warnings.push(t('mismatchWarning'));
+  for (const e of events) warnings.push(t('adjusted', fmt.date(e.firstChangedDate), fmt.price(e.oldClose), fmt.price(e.newClose)));
+  $('warnings').replaceChildren(...warnings.map((w) => el('li', '', `⚠ ${w}`)));
+}
+
+function showPrices(rows) {
+  if (!rows.length) return;
+  let active = 0;
+  const draw = () => {
+    const from = new Date(Date.parse(rows.at(-1).date) - Math.min(RANGES[active][1], 36500) * 86_400_000).toISOString().slice(0, 10);
+    lineChart($('chart'), rows.filter((r) => r.date >= from), `${symbol}: ${t('priceTitle')}`);
+    [...$('ranges').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === active)));
+  };
+  $('ranges').replaceChildren(...RANGES.map(([key], i) => button('', t(key), () => { active = i; draw(); })));
+  draw();
+  redraw.set('price', draw);
+  $('recent').replaceChildren(
+    tableRow(['date', 'open', 'high', 'low', 'close', 'volume', 'check'].map((k) => t(`col_${k}`)), 'th'),
+    ...rows.slice(-30).reverse().map((r) => tableRow([fmt.date(r.date), ...[r.open, r.high, r.low, r.close].map(fmt.price),
+      r.volume.toLocaleString(), t(`check_${r.check}`)])));
+}
+
+const stat = (label, value, extra = '') => el('div', `stat ${extra}`, el('span', 'muted', label), el('strong', '', value));
+const describe = (p) => `${fmt.month(p.month)}: ${fmt.percent(p.typical)} · ${t(`dir_${p.direction}`)} · ${t('yearsSeen', p.years)}`;
+
+function showSuggestion(s) {
+  const box = $('suggestion');
+  if (s.refusal) {
+    box.replaceChildren(el('p', 'refusal', t('refusal', s.needed, s.months)));
+    return;
+  }
+  const parts = [];
+  if (s.window) {
+    parts.push(el('div', 'stats',
+      stat(t('buyWindow'), fmt.month(s.window.buy), 'buy'),
+      stat(t('sellWindow'), fmt.month(s.window.sell), 'sell'),
+      stat(t('confidence'), t(`conf_${s.confidence}`)),
+      stat(t('hitRate'), s.backtest ? t('hitRateValue', fmt.share(s.backtest.hitRate), s.backtest.tests) : t('notEnough'))));
+    parts.push(el('p', '', t('windowMeaning', fmt.month(s.window.buy), fmt.month(s.window.sell))));
+    const lines = s.window.months.map((m) => {
+      const p = s.phases[m - 1];
+      return el('li', '', t('evidence', fmt.month(m), fmt.share(p.hitRate), p.years, fmt.percent(p.typical)));
+    });
+    if (s.backtest) parts.push(el('p', 'muted', t('baseline', fmt.share(s.backtest.baseline))));
+    parts.push(el('p', '', t('why')), el('ul', 'evidence', ...lines));
+  } else {
+    parts.push(el('p', 'refusal', t('noWindow')));
+  }
+  parts.push(el('p', 'muted', [
+    t(s.view === 'year' ? 'viewYear' : 'viewMulti', fmt.date(s.from), s.months),
+    s.trend ? t(`trend_${s.trend}`) : null,
+  ].filter(Boolean).join(' ')));
+  box.replaceChildren(...parts);
+}
+
+function showSeason(s) {
+  if (s.refusal) return;
+  $('seasonCard').hidden = false;
+  const draw = () => monthBars($('season'), s.phases, t('seasonTitle'), describe);
+  draw();
+  redraw.set('season', draw);
+  $('phases').replaceChildren(
+    tableRow(['month', 'trend', 'avg', 'hit', 'years', 'confidence'].map((k) => t(`col_${k}`)), 'th'),
+    ...s.phases.map((p) => tableRow([fmt.month(p.month),
+      `${p.direction === 'up' ? '▲' : p.direction === 'down' ? '▼' : '–'} ${t(`dir_${p.direction}`)}`,
+      fmt.percent(p.typical), p.direction === 'flat' ? '–' : fmt.share(p.hitRate), String(p.years), p.direction === 'flat' ? '–' : t(`conf_${p.confidence}`)])));
+
+  $('yearsCard').hidden = false;
+  const years = [...new Set(s.returns.map((r) => r.year))].reverse();
+  $('years').replaceChildren(
+    tableRow([t('col_year'), ...Array.from({ length: 12 }, (_, i) => fmt.month(i + 1))], 'th'),
+    ...years.map((year) => tableRow([el('th', '', String(year)), ...Array.from({ length: 12 }, (_, i) => {
+      const r = s.returns.find((x) => x.year === year && x.month === i + 1);
+      const cell = el('td', '', r ? fmt.percent(r.ret) : '');
+      if (r) {
+        // Diverging: strength of the tint grows with the size of the move, saturating at 15%.
+        const strength = Math.round(Math.min(Math.abs(r.ret) / 0.15, 1) * 55);
+        cell.style.background = `color-mix(in srgb, var(${r.ret >= 0 ? '--pos' : '--neg'}) ${strength}%, transparent)`;
+      }
+      return cell;
+    })])));
+}
+
+async function showStock(item) {
+  $('stock').hidden = false;
+  const history = await send({ type: 'history', symbol });
+  if (!history.ok) {
+    $('error').textContent = errorText(history.error);
+    $('quality').textContent = '';
+    return;
+  }
+  const { rows, events, error } = history.data;
+  showQuality(item, rows, events, error);
+  showPrices(rows);
+  const suggestion = await send({ type: 'suggest', symbol });
+  if (!suggestion.ok) {
+    $('error').textContent = errorText(suggestion.error);
+    return;
+  }
+  showSuggestion(suggestion.data);
+  showSeason(suggestion.data);
+}
+
+$('export').addEventListener('click', async () => {
+  const reply = await send({ type: 'export' });
+  if (!reply.ok) return void ($('dataStatus').textContent = errorText(reply.error));
+  const link = el('a', '');
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(reply.data)], { type: 'application/json' }));
+  link.download = `vn-stock-${reply.data.exportedAt.slice(0, 10)}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000); // revoking at once can cancel the download
+  $('dataStatus').textContent = t('exported', reply.data.watchlist.length, reply.data.prices.length);
+});
+
+$('erase').addEventListener('click', () => { $('eraseConfirm').hidden = false; $('eraseNo').focus(); });
+$('eraseNo').addEventListener('click', () => { $('eraseConfirm').hidden = true; });
+$('eraseYes').addEventListener('click', async () => {
+  const reply = await send({ type: 'eraseAll' });
+  $('eraseConfirm').hidden = true;
+  $('dataStatus').textContent = reply.ok ? t('erased') : errorText(reply.error);
+  if (reply.ok) {
+    $('stock').hidden = true;
+    await header();
+  }
+});
+
+const item = await header();
+if (location.hash === '#data') $('data').scrollIntoView();
+else if (item) await showStock(item);

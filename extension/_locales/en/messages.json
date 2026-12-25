@@ -1,20 +1,409 @@
 {
-  "appName": { "message": "VN Stock Watchlist" },
-  "add": { "message": "Add" },
-  "remove": { "message": "Remove" },
-  "symbol": { "message": "Ticker" },
-  "empty": { "message": "No tickers yet." },
-  "delayed": { "message": "Delayed price" },
-  "stale": { "message": "Stale data" },
-  "noPrice": { "message": "No price yet" },
-  "source": { "message": "Source" },
-  "barTime": { "message": "Price time" },
-  "advice": { "message": "Information only, not financial advice. Unit: thousand VND." },
-  "errorUnknownSymbol": { "message": "Ticker not found." },
-  "errorInvalidSymbol": { "message": "A ticker is exactly 3 letters or digits." },
-  "errorDuplicate": { "message": "Ticker already in the list." },
-  "errorFull": { "message": "The list holds at most 50 tickers." },
-  "errorNetwork": { "message": "Cannot reach the data source." },
-  "errorBadPayload": { "message": "The data source sent an unexpected format." },
-  "errorUnknown": { "message": "Something went wrong." }
+  "appName": {
+    "message": "VN Stock Watchlist"
+  },
+  "add": {
+    "message": "Add"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "symbol": {
+    "message": "Ticker"
+  },
+  "empty": {
+    "message": "No tickers yet."
+  },
+  "delayed": {
+    "message": "Delayed price"
+  },
+  "stale": {
+    "message": "Stale data"
+  },
+  "noPrice": {
+    "message": "No price yet"
+  },
+  "source": {
+    "message": "Source"
+  },
+  "advice": {
+    "message": "Information only, not financial advice. Unit: thousand VND."
+  },
+  "errorUnknownSymbol": {
+    "message": "Ticker not found."
+  },
+  "errorInvalidSymbol": {
+    "message": "A ticker is exactly 3 letters or digits."
+  },
+  "errorDuplicate": {
+    "message": "Ticker already in the list."
+  },
+  "errorFull": {
+    "message": "The list holds at most 50 tickers."
+  },
+  "errorNetwork": {
+    "message": "Cannot reach the data source."
+  },
+  "errorBadPayload": {
+    "message": "The data source sent an unexpected format."
+  },
+  "errorUnknown": {
+    "message": "Something went wrong."
+  },
+  "symbolHint": {
+    "message": "e.g. FPT"
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "details": {
+    "message": "Open details"
+  },
+  "dataLink": {
+    "message": "Data"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "removeAsk": {
+    "message": "Delete the stored history too?"
+  },
+  "removeDelete": {
+    "message": "Delete it"
+  },
+  "removeKeep": {
+    "message": "Keep it"
+  },
+  "unavailable": {
+    "message": "Not trading"
+  },
+  "noRecentTrade": {
+    "message": "No recent trade"
+  },
+  "fetchedAt": {
+    "message": "Fetched"
+  },
+  "noHistory": {
+    "message": "No price history yet."
+  },
+  "span": {
+    "message": "$p1$ – $p2$ ($p3$ years, $p4$ sessions)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "quality": {
+    "message": "Cross-check: $p1$ match, $p2$ differ, $p3$ unchecked",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "updated": {
+    "message": "Updated $p1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "showingStored": {
+    "message": "Showing stored data."
+  },
+  "unavailableLong": {
+    "message": "No trade for over 30 days. The ticker may be delisted or suspended."
+  },
+  "shortSpan": {
+    "message": "Less than 12 months of history."
+  },
+  "mismatchWarning": {
+    "message": "The two sources differ on some of the last 250 sessions. See the check column."
+  },
+  "adjusted": {
+    "message": "The source restated past prices from $p1$ ($p2$ → $p3$), usually a dividend or split. History was reloaded.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "priceTitle": {
+    "message": "Adjusted closing price (thousand VND)"
+  },
+  "range1y": {
+    "message": "1Y"
+  },
+  "range3y": {
+    "message": "3Y"
+  },
+  "range5y": {
+    "message": "5Y"
+  },
+  "rangeAll": {
+    "message": "All"
+  },
+  "suggestTitle": {
+    "message": "Buy / sell timing"
+  },
+  "adviceFull": {
+    "message": "These are statistics of past prices, for information only. This is not financial advice and no return is guaranteed. The past does not predict the future."
+  },
+  "refusal": {
+    "message": "No suggestion yet: at least $p1$ full months of history are needed, $p2$ available.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "buyWindow": {
+    "message": "Buy window"
+  },
+  "sellWindow": {
+    "message": "Sell window"
+  },
+  "confidence": {
+    "message": "Confidence"
+  },
+  "hitRate": {
+    "message": "Back-test"
+  },
+  "hitRateValue": {
+    "message": "$p1$ won ($p2$ years)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "notEnough": {
+    "message": "Not enough data"
+  },
+  "why": {
+    "message": "Based on the months that usually rose:"
+  },
+  "evidence": {
+    "message": "$p1$: rose in $p2$ of $p3$ years, median $p4$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "noWindow": {
+    "message": "No clear rising phase, so no buy or sell window is suggested."
+  },
+  "viewYear": {
+    "message": "Yearly view only (data from $p1$, $p2$ months), low confidence.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "viewMulti": {
+    "message": "Multi-year analysis: data from $p1$, $p2$ months.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "trend_above": {
+    "message": "Price is above its 200-session average."
+  },
+  "trend_below": {
+    "message": "Price is below its 200-session average."
+  },
+  "seasonTitle": {
+    "message": "Typical return by month (median)"
+  },
+  "seasonHint": {
+    "message": "Blue: the month usually gained. Red: it usually lost."
+  },
+  "yearsTitle": {
+    "message": "Month by month, every year"
+  },
+  "recentTitle": {
+    "message": "Last 30 sessions"
+  },
+  "yearsSeen": {
+    "message": "$p1$ years",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "dir_up": {
+    "message": "Tends to rise"
+  },
+  "dir_down": {
+    "message": "Tends to fall"
+  },
+  "dir_flat": {
+    "message": "No clear trend"
+  },
+  "conf_low": {
+    "message": "Low"
+  },
+  "conf_medium": {
+    "message": "Medium"
+  },
+  "conf_high": {
+    "message": "High"
+  },
+  "col_date": {
+    "message": "Date"
+  },
+  "col_open": {
+    "message": "Open"
+  },
+  "col_high": {
+    "message": "High"
+  },
+  "col_low": {
+    "message": "Low"
+  },
+  "col_close": {
+    "message": "Close"
+  },
+  "col_volume": {
+    "message": "Volume"
+  },
+  "col_check": {
+    "message": "Check"
+  },
+  "col_month": {
+    "message": "Month"
+  },
+  "col_trend": {
+    "message": "Trend"
+  },
+  "col_avg": {
+    "message": "Median"
+  },
+  "col_hit": {
+    "message": "Held in"
+  },
+  "col_years": {
+    "message": "Years"
+  },
+  "col_confidence": {
+    "message": "Confidence"
+  },
+  "col_year": {
+    "message": "Year"
+  },
+  "check_matched": {
+    "message": "Match"
+  },
+  "check_mismatch": {
+    "message": "Differs"
+  },
+  "check_unchecked": {
+    "message": "Unchecked"
+  },
+  "dataTitle": {
+    "message": "Your data"
+  },
+  "privacy": {
+    "message": "Everything stays on this device. The extension only calls SSI and DNSE for public prices of the tickers you follow. Private use only; do not redistribute the data."
+  },
+  "export": {
+    "message": "Export"
+  },
+  "exported": {
+    "message": "Exported $p1$ tickers and $p2$ price rows.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "erase": {
+    "message": "Erase all"
+  },
+  "eraseAsk": {
+    "message": "Delete the watchlist, history and settings? This cannot be undone."
+  },
+  "eraseYes": {
+    "message": "Erase everything"
+  },
+  "erased": {
+    "message": "All data erased."
+  },
+  "errorStorageFull": {
+    "message": "Browser storage is full."
+  },
+  "mismatchNote": {
+    "message": "Differences in older years usually come from the two sources adjusting for dividends and splits differently."
+  },
+  "baseline": {
+    "message": "For comparison, buying in any month and holding as long won $p1$ of the time. The back-test only means something above that.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "windowMeaning": {
+    "message": "Meaning: buy around the end of $p1$, sell around the end of $p2$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  }
 }

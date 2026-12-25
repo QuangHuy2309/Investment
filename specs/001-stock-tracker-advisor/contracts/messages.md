@@ -7,7 +7,7 @@
 | `add` | symbol | WatchlistItem |
 | `remove` | symbol, keepHistory | - |
 | `list` | - | items with latest Quote |
-| `history` | symbol | PriceRecord[], span, events |
+| `history` | symbol | {rows: PriceRecord[], events, error} |
 | `suggest` | symbol | Suggestion or refusal reason |
 | `export` | - | JSON of watchlist, settings, history |
 | `eraseAll` | - | - |

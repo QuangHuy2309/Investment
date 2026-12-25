@@ -44,3 +44,10 @@ Source of truth: `specs/001-stock-tracker-advisor/spec.md`. Read it first. Do no
 - Offline test (no network): stored data viewable, marked stale.
 - Network inspection of a full session: only vetted market-data requests, no personal identifiers.
 - Load the unpacked extension in Chrome and exercise US1-US4 manually (chrome-devtools MCP is available).
+
+## Verified behaviour (2026-12-25)
+
+- SSI and DNSE serve adjusted prices only. They match HOSE closes only after a ticker's last dividend or split (`tests/e2e/sc003.mjs`).
+- The two sources adjust differently, so older days often differ in the cross-check. That is expected.
+- Month statistics use the median; show the back-test beside the "buy any month" baseline.
+- End-to-end check: `node tests/e2e/run.mjs vi light` (also `en dark`), live data, headless Edge.

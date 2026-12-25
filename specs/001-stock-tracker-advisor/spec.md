@@ -109,7 +109,7 @@ The user can trust that watchlist, history and settings never leave their device
 - **FR-017**: Users MUST be able to export and to erase all stored data.
 - **FR-018**: System MUST NOT require or store any credentials, keys or accounts for data sources (see FR-020).
 - **FR-019**: Markets in scope for v1 are Vietnam only (HOSE, HNX, UPCOM). Other markets are out of scope.
-- **FR-020**: System MUST rely only on free public data sources that need no payment, no user account and no user-supplied key. Because free sources vary in accuracy, every stored price MUST be cross-checked against a second independent free source (see FR-009), and the terms of use of each source MUST be recorded.
+- **FR-020**: System MUST rely only on free public data sources that need no payment, no user account and no user-supplied key. Because free sources vary in accuracy, every stored price MUST be cross-checked against a second free source wherever that source has the same day, and otherwise marked as unchecked (see FR-009), and the terms of use of each source MUST be recorded.
 - **FR-021**: System MUST provide end-of-day history and delayed intraday prices for watchlist tickers while the market is open, MUST label intraday prices with their delay, and MUST refresh them no faster than the source's terms allow. Real-time prices are out of scope.
 
 ### Key Entities
@@ -133,7 +133,7 @@ The user can trust that watchlist, history and settings never leave their device
 - **SC-006**: Every suggestion shown includes evidence, confidence and the advice notice (100% of sampled suggestions).
 - **SC-007**: A traffic inspection of a full session finds 0 requests carrying personal identifiers, and "erase all" leaves 0 stored records.
 - **SC-009**: 100% of intraday prices shown are labelled with their delay and retrieval time.
-- **SC-008**: In a back-test over the stored history, the share of suggested sell windows that followed a price rise into them is reported to the user (the extension reports its own historical hit rate rather than promising results).
+- **SC-008**: In a back-test over the stored history, the share of past years in which the price rose from the suggested buy window to the suggested sell window, using only data from before each year, is reported to the user (the extension reports its own historical hit rate rather than promising results).
 
 ## Assumptions
 

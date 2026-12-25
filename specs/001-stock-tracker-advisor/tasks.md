@@ -36,36 +36,36 @@
 **Goal**: at least 12 months stored, incremental, offline readable, mismatches flagged.
 **Independent test**: quickstart.md row US2.
 
-- [ ] T016 [P] [US2] Write `tests/merge.test.js` (incremental append, never silent overwrite, AdjustmentEvent on changed overlap, PriceRecord.check tolerance 0.1% or 0.011)
-- [ ] T017 [US2] Implement `extension/lib/merge.js` (AdjustmentEvent.symbol/detectedAt/firstChangedDate/oldClose/newClose and PriceRecord.check/source/fetchedAt per `data-model.md`; full-series replace on adjustment)
-- [ ] T018 [US2] Add backfill and daily update to `extension/background.js` (all years from SSI on add, then only missing days plus a short overlap, DNSE cross-check, `history` message with span)
-- [ ] T019 [US2] Handle delisted or suspended tickers in `extension/background.js` (WatchlistItem.status `unavailable` after 30 days without bars, history stays readable)
-- [ ] T020 [US2] Build `extension/ui/detail.html` and `extension/ui/detail.js` (history table and simple canvas line chart, span, shortfall note, mismatch and adjustment warnings)
+- [X] T016 [P] [US2] Write `tests/merge.test.js` (incremental append, never silent overwrite, AdjustmentEvent on changed overlap, PriceRecord.check tolerance 0.1% or 0.011)
+- [X] T017 [US2] Implement `extension/lib/merge.js` (AdjustmentEvent.symbol/detectedAt/firstChangedDate/oldClose/newClose and PriceRecord.check/source/fetchedAt per `data-model.md`; full-series replace on adjustment)
+- [X] T018 [US2] (also: report a readable error when browser storage is full) Add backfill and daily update to `extension/background.js` (all years from SSI on add, then only missing days plus a short overlap, DNSE cross-check, `history` message with span)
+- [X] T019 [US2] Handle delisted or suspended tickers in `extension/background.js` (WatchlistItem.status `unavailable` after 30 days without bars, "no recent trade" mark per `data-model.md` Quote.barDate, history stays readable)
+- [X] T020 [US2] Build `extension/ui/detail.html` and `extension/ui/detail.js` (history table and simple canvas line chart, span, shortfall note, mismatch and adjustment warnings)
 
 ## Phase 5: US4 - Private, local-only operation (P2)
 
 **Goal**: nothing leaves the device except public-data requests; export and erase.
 **Independent test**: quickstart.md row US4.
 
-- [ ] T021 [US4] Implement `export` and `eraseAll` in `extension/lib/store.js` and `extension/background.js`
-- [ ] T022 [US4] Add export and erase-all (with confirm) controls and the private-use note to `extension/ui/popup.html` and `extension/ui/popup.js`
-- [ ] T023 [US4] Write `tests/privacy.test.js` (manifest hosts and permissions match the allow-list; no other URL, `eval` or `innerHTML` in `extension/`)
+- [X] T021 [US4] Implement `export` and `eraseAll` in `extension/lib/store.js` and `extension/background.js`
+- [X] T022 [US4] Add keep-or-delete-history choice on remove, export and erase-all (with confirm) controls and the private-use note to `extension/ui/popup.html` and `extension/ui/popup.js` (built: remove choice in the popup; export, erase and note on the detail page, linked from the popup)
+- [X] T023 [US4] Write `tests/privacy.test.js` (manifest hosts and permissions match the allow-list; no other URL, `eval` or `innerHTML` in `extension/`)
 
 ## Phase 6: US3 - Seasonal buy/sell suggestions (P3, needs US2)
 
 **Goal**: rising and falling phases, buy and sell windows with evidence, confidence, notice.
 **Independent test**: quickstart.md row US3.
 
-- [ ] T024 [P] [US3] Write `tests/season.test.js` (fixed series; SeasonalPhase.direction and .confidence thresholds; refusal under 12 months and 3 years; back-test uses earlier years only)
-- [ ] T025 [US3] Implement `extension/lib/season.js` (SeasonalPhase.* and Suggestion.* per `data-model.md`, pure functions)
-- [ ] T026 [US3] Add `suggest` message in `extension/background.js`
-- [ ] T027 [US3] Show monthly phases, windows, evidence, confidence, back-test hit rate and the always-visible notice in `extension/ui/detail.html` and `extension/ui/detail.js`
+- [X] T024 [P] [US3] Write `tests/season.test.js` (fixed series; SeasonalPhase.direction and .confidence thresholds; refusal under 12 months and 3 years; back-test uses earlier years only)
+- [X] T025 [US3] Implement `extension/lib/season.js` (SeasonalPhase.* and Suggestion.* per `data-model.md`, pure functions)
+- [X] T026 [US3] Add `suggest` message in `extension/background.js`
+- [X] T027 [US3] Show monthly phases, windows, evidence, confidence, back-test hit rate and the always-visible notice in `extension/ui/detail.html` and `extension/ui/detail.js`
 
 ## Phase 7: Polish
 
-- [ ] T028 [P] Complete `extension/_locales/vi/messages.json` and `extension/_locales/en/messages.json`; keyboard and contrast check of `extension/ui/`
-- [ ] T029 Run `specs/001-stock-tracker-advisor/quickstart.md` on the unpacked extension; record results in `specs/001-stock-tracker-advisor/validation.md`
-- [ ] T030 Compare closes of 20 tickers with exchange-published values (SC-003); record the result, pass or fail, in `specs/001-stock-tracker-advisor/validation.md`
+- [X] T028 [P] Complete `extension/_locales/vi/messages.json` and `extension/_locales/en/messages.json`; keyboard and contrast check of `extension/ui/`
+- [X] T029 Run `specs/001-stock-tracker-advisor/quickstart.md` on the unpacked extension; record results in `specs/001-stock-tracker-advisor/validation.md`
+- [X] T030 Compare closes of 20 tickers with exchange-published values (SC-003); record the result, pass or fail, in `specs/001-stock-tracker-advisor/validation.md`
 
 ## Dependencies
 

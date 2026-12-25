@@ -1,77 +1,74 @@
-const t = (key) => chrome.i18n.getMessage(key) || key;
-const $ = (id) => document.getElementById(id);
+import { $, t, el, button, fmt, send, errorText, translate } from './common.js';
 
-document.documentElement.lang = chrome.i18n.getUILanguage();
-for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
+translate();
+$('symbol').placeholder = t('symbolHint');
 
-const ERRORS = {
-  'unknown-symbol': 'errorUnknownSymbol', 'invalid-symbol': 'errorInvalidSymbol', duplicate: 'errorDuplicate',
-  full: 'errorFull', network: 'errorNetwork', 'bad-payload': 'errorBadPayload',
-};
+const showError = (reply) => { $('error').textContent = reply.ok ? '' : errorText(reply.error); };
 
-async function send(message) {
-  const reply = await chrome.runtime.sendMessage(message);
-  $('error').textContent = reply.ok ? '' : t(ERRORS[reply.error] ?? 'errorUnknown');
-  return reply;
+async function remove(symbol, keepHistory) {
+  showError(await send({ type: 'remove', symbol, keepHistory }));
+  await render();
 }
 
-// Fetched values are written with textContent only.
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = text;
-  return node;
+// Inline choice instead of confirm(): keep or delete the stored history.
+function askRemove(li, symbol) {
+  if (li.querySelector('.confirm')) return;
+  const box = el('div', 'confirm', el('span', '', t('removeAsk')),
+    button('danger', t('removeDelete'), () => remove(symbol, false)),
+    button('', t('removeKeep'), () => remove(symbol, true)),
+    button('', t('cancel'), () => box.remove()));
+  li.append(box);
+  box.querySelector('button').focus();
 }
 
-const signed = (n) => `${n > 0 ? '+' : ''}${n.toFixed(2)}`;
-const time = (ms) => new Date(ms).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
-
-function row({ symbol, exchange, quote, stale }) {
-  const li = el('li', stale ? 'stale' : '', '');
-  const head = el('div', 'head', '');
-  head.append(el('strong', '', symbol), el('span', 'meta', exchange === 'unknown' ? '' : exchange));
+function row({ symbol, exchange, quote, stale, status, noRecentTrade }) {
+  const li = el('li', stale ? 'stale' : '');
+  const link = el('a', 'symbol', symbol);
+  link.href = `detail.html?s=${encodeURIComponent(symbol)}`;
+  link.target = '_blank';
+  link.title = t('details');
+  const head = el('div', 'head', link, el('span', 'chip', exchange === 'unknown' ? '' : exchange));
+  const figures = el('div', 'figures');
   if (quote) {
-    head.append(el('span', 'price', quote.price.toFixed(2)));
+    figures.append(el('span', 'price', fmt.price(quote.price)));
     if (quote.change !== null) {
-      const trend = quote.change > 0 ? 'up' : quote.change < 0 ? 'down' : '';
-      head.append(el('span', trend, `${signed(quote.change)} (${signed(quote.changePct)}%)`));
+      const trend = quote.change > 0 ? 'up' : quote.change < 0 ? 'down' : 'flat';
+      figures.append(el('span', `change ${trend}`, `${fmt.signed(quote.change)} (${fmt.percent(quote.changePct / 100)})`));
     }
   }
-  const remove = el('button', 'remove', '×');
-  remove.ariaLabel = `${t('remove')} ${symbol}`;
-  remove.addEventListener('click', async () => {
-    await send({ type: 'remove', symbol, keepHistory: false });
-    await render();
-  });
-  head.append(remove);
+  const x = button('remove', '×', () => askRemove(li, symbol));
+  x.setAttribute('aria-label', `${t('remove')} ${symbol}`);
+  head.append(figures, x);
 
-  const detail = quote
-    ? [
-        stale ? t('stale') : t('delayed'),
-        `${t('barTime')} ${quote.barTime ? time(quote.barTime) : quote.barDate}`,
-        `${t('source')} ${quote.source.toUpperCase()} · ${time(quote.fetchedAt)}`,
-      ].join(' · ')
+  const flags = el('div', 'flags',
+    status === 'unavailable' ? el('span', 'badge warn', `⚠ ${t('unavailable')}`) : null,
+    noRecentTrade && status !== 'unavailable' ? el('span', 'badge warn', `⚠ ${t('noRecentTrade')}`) : null,
+    stale && status === 'stale' ? el('span', 'badge warn', `⚠ ${t('stale')}`) : null);
+  const meta = quote
+    ? `${t('delayed')} · ${quote.barTime ? fmt.time(quote.barTime) : fmt.date(quote.barDate)} · ${quote.source.toUpperCase()}`
     : t('noPrice');
-  li.append(head, el('div', 'meta', detail));
+  const metaLine = el('div', 'muted', meta);
+  if (quote) metaLine.title = `${t('fetchedAt')} ${fmt.time(quote.fetchedAt)}`;
+  li.append(head, flags, metaLine);
   return li;
 }
 
 async function render() {
-  const reply = await chrome.runtime.sendMessage({ type: 'list' });
-  if (!reply.ok) {
-    $('error').textContent = t('errorUnknown');
-    return;
-  }
+  const reply = await send({ type: 'list' });
+  $('loading').hidden = true;
+  if (!reply.ok) return showError(reply);
   $('list').replaceChildren(...reply.data.map(row));
   $('empty').hidden = reply.data.length > 0;
 }
 
 $('add').addEventListener('submit', async (event) => {
   event.preventDefault();
-  const button = event.target.querySelector('button');
-  button.disabled = true;
+  const submit = event.target.querySelector('button');
+  submit.disabled = true;
+  $('error').textContent = '';
   const reply = await send({ type: 'add', symbol: $('symbol').value });
-  button.disabled = false;
+  submit.disabled = false;
+  showError(reply);
   if (reply.ok) {
     $('symbol').value = '';
     await render();

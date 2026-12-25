@@ -1,5 +1,5 @@
 // Watchlist, quotes, settings, source status: chrome.storage.local. History: IndexedDB.
-const DEFAULTS = { watchlist: [], quotes: {}, sources: {}, settings: { refreshMinutes: 5 } };
+const DEFAULTS = { watchlist: [], quotes: {}, sources: {}, history: {}, settings: { refreshMinutes: 5 } };
 
 export async function get(key) {
   const stored = (await chrome.storage.local.get(key))[key];
@@ -13,7 +13,7 @@ const done = (request) => new Promise((resolve, reject) => {
   request.onerror = () => reject(request.error);
 });
 
-export function openDb() {
+function openDb() {
   const request = indexedDB.open('vnstock', 1);
   request.onupgradeneeded = () => {
     request.result.createObjectStore('prices', { keyPath: ['symbol', 'date'] });
@@ -22,9 +22,48 @@ export function openDb() {
   return done(request);
 }
 
-export async function deleteHistory(symbol) {
+// Runs `work` in one transaction and resolves with its return value once the data is committed.
+async function transaction(stores, mode, work) {
   const db = await openDb();
-  await done(db.transaction('prices', 'readwrite').objectStore('prices')
-    .delete(IDBKeyRange.bound([symbol, ''], [symbol, '9999'])));
-  db.close();
+  try {
+    const tx = db.transaction(stores, mode);
+    const committed = new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onabort = tx.onerror = () => reject(tx.error);
+    });
+    const result = work(tx);
+    await committed;
+    return result?.result;
+  } finally {
+    db.close();
+  }
+}
+
+const range = (symbol) => IDBKeyRange.bound([symbol, ''], [symbol, '9999']);
+
+export const getPrices = (symbol) =>
+  transaction('prices', 'readonly', (tx) => tx.objectStore('prices').getAll(range(symbol)));
+
+export const allPrices = () => transaction('prices', 'readonly', (tx) => tx.objectStore('prices').getAll());
+
+export const allEvents = () => transaction('events', 'readonly', (tx) => tx.objectStore('events').getAll());
+
+// `replace` swaps the whole series in one transaction; `event` records why.
+export const putPrices = (symbol, rows, { replace = false, event = null } = {}) =>
+  transaction(['prices', 'events'], 'readwrite', (tx) => {
+    const prices = tx.objectStore('prices');
+    if (replace) prices.delete(range(symbol));
+    for (const row of rows) prices.put(row);
+    if (event) tx.objectStore('events').add(event);
+  });
+
+export const deleteHistory = (symbol) =>
+  transaction('prices', 'readwrite', (tx) => { tx.objectStore('prices').delete(range(symbol)); });
+
+export async function eraseAll() {
+  await transaction(['prices', 'events'], 'readwrite', (tx) => {
+    tx.objectStore('prices').clear();
+    tx.objectStore('events').clear();
+  });
+  await chrome.storage.local.clear();
 }

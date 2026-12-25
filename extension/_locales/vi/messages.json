@@ -1,20 +1,409 @@
 {
-  "appName": { "message": "Theo dõi cổ phiếu VN" },
-  "add": { "message": "Thêm" },
-  "remove": { "message": "Xóa" },
-  "symbol": { "message": "Mã cổ phiếu" },
-  "empty": { "message": "Chưa có mã nào." },
-  "delayed": { "message": "Giá trễ" },
-  "stale": { "message": "Dữ liệu cũ" },
-  "noPrice": { "message": "Chưa có giá" },
-  "source": { "message": "Nguồn" },
-  "barTime": { "message": "Giá lúc" },
-  "advice": { "message": "Chỉ để tham khảo, không phải lời khuyên đầu tư. Đơn vị: nghìn đồng." },
-  "errorUnknownSymbol": { "message": "Không tìm thấy mã này." },
-  "errorInvalidSymbol": { "message": "Mã gồm đúng 3 chữ hoặc số." },
-  "errorDuplicate": { "message": "Mã đã có trong danh sách." },
-  "errorFull": { "message": "Danh sách tối đa 50 mã." },
-  "errorNetwork": { "message": "Không kết nối được nguồn dữ liệu." },
-  "errorBadPayload": { "message": "Nguồn dữ liệu trả về sai định dạng." },
-  "errorUnknown": { "message": "Đã xảy ra lỗi." }
+  "appName": {
+    "message": "Theo dõi cổ phiếu VN"
+  },
+  "add": {
+    "message": "Thêm"
+  },
+  "remove": {
+    "message": "Xóa"
+  },
+  "symbol": {
+    "message": "Mã cổ phiếu"
+  },
+  "empty": {
+    "message": "Chưa có mã nào."
+  },
+  "delayed": {
+    "message": "Giá trễ"
+  },
+  "stale": {
+    "message": "Dữ liệu cũ"
+  },
+  "noPrice": {
+    "message": "Chưa có giá"
+  },
+  "source": {
+    "message": "Nguồn"
+  },
+  "advice": {
+    "message": "Chỉ để tham khảo, không phải lời khuyên đầu tư. Đơn vị: nghìn đồng."
+  },
+  "errorUnknownSymbol": {
+    "message": "Không tìm thấy mã này."
+  },
+  "errorInvalidSymbol": {
+    "message": "Mã gồm đúng 3 chữ hoặc số."
+  },
+  "errorDuplicate": {
+    "message": "Mã đã có trong danh sách."
+  },
+  "errorFull": {
+    "message": "Danh sách tối đa 50 mã."
+  },
+  "errorNetwork": {
+    "message": "Không kết nối được nguồn dữ liệu."
+  },
+  "errorBadPayload": {
+    "message": "Nguồn dữ liệu trả về sai định dạng."
+  },
+  "errorUnknown": {
+    "message": "Đã xảy ra lỗi."
+  },
+  "symbolHint": {
+    "message": "VD: FPT"
+  },
+  "loading": {
+    "message": "Đang tải…"
+  },
+  "details": {
+    "message": "Xem chi tiết"
+  },
+  "dataLink": {
+    "message": "Dữ liệu"
+  },
+  "cancel": {
+    "message": "Hủy"
+  },
+  "removeAsk": {
+    "message": "Xóa lịch sử giá đã lưu?"
+  },
+  "removeDelete": {
+    "message": "Xóa cả lịch sử"
+  },
+  "removeKeep": {
+    "message": "Giữ lại"
+  },
+  "unavailable": {
+    "message": "Không còn giao dịch"
+  },
+  "noRecentTrade": {
+    "message": "Không có giao dịch gần đây"
+  },
+  "fetchedAt": {
+    "message": "Tải lúc"
+  },
+  "noHistory": {
+    "message": "Chưa có lịch sử giá."
+  },
+  "span": {
+    "message": "$p1$ – $p2$ ($p3$ năm, $p4$ phiên)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "quality": {
+    "message": "Đối chiếu: $p1$ khớp, $p2$ lệch, $p3$ chưa đối chiếu",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "updated": {
+    "message": "Cập nhật $p1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "showingStored": {
+    "message": "Đang hiển thị dữ liệu đã lưu."
+  },
+  "unavailableLong": {
+    "message": "Mã này hơn 30 ngày không có giao dịch. Có thể đã hủy niêm yết hoặc bị đình chỉ."
+  },
+  "shortSpan": {
+    "message": "Lịch sử ngắn hơn 12 tháng."
+  },
+  "mismatchWarning": {
+    "message": "Trong 250 phiên gần nhất có ngày hai nguồn lệch nhau. Xem cột đối chiếu."
+  },
+  "adjusted": {
+    "message": "Nguồn đã điều chỉnh giá quá khứ từ $p1$ ($p2$ → $p3$), thường do cổ tức hoặc chia tách. Lịch sử đã được tải lại.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "priceTitle": {
+    "message": "Giá đóng cửa đã điều chỉnh (nghìn đồng)"
+  },
+  "range1y": {
+    "message": "1 năm"
+  },
+  "range3y": {
+    "message": "3 năm"
+  },
+  "range5y": {
+    "message": "5 năm"
+  },
+  "rangeAll": {
+    "message": "Tất cả"
+  },
+  "suggestTitle": {
+    "message": "Gợi ý thời điểm mua / bán"
+  },
+  "adviceFull": {
+    "message": "Đây là thống kê từ giá trong quá khứ, chỉ để tham khảo. Không phải lời khuyên đầu tư và không bảo đảm lợi nhuận. Quá khứ không đảm bảo tương lai."
+  },
+  "refusal": {
+    "message": "Chưa đưa ra gợi ý: cần ít nhất $p1$ tháng lịch sử trọn vẹn, hiện có $p2$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "buyWindow": {
+    "message": "Vùng mua"
+  },
+  "sellWindow": {
+    "message": "Vùng bán"
+  },
+  "confidence": {
+    "message": "Độ tin cậy"
+  },
+  "hitRate": {
+    "message": "Kiểm thử quá khứ"
+  },
+  "hitRateValue": {
+    "message": "$p1$ đúng ($p2$ năm)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "notEnough": {
+    "message": "Chưa đủ dữ liệu"
+  },
+  "why": {
+    "message": "Dựa trên các tháng thường tăng:"
+  },
+  "evidence": {
+    "message": "$p1$: tăng ở $p2$ trong $p3$ năm, trung vị $p4$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "noWindow": {
+    "message": "Không tìm thấy giai đoạn tăng rõ ràng nên không gợi ý mua bán."
+  },
+  "viewYear": {
+    "message": "Chỉ xem theo năm (dữ liệu từ $p1$, $p2$ tháng), độ tin cậy thấp.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "viewMulti": {
+    "message": "Phân tích nhiều năm: dữ liệu từ $p1$, $p2$ tháng.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "trend_above": {
+    "message": "Giá hiện trên trung bình 200 phiên."
+  },
+  "trend_below": {
+    "message": "Giá hiện dưới trung bình 200 phiên."
+  },
+  "seasonTitle": {
+    "message": "Lợi suất điển hình theo tháng (trung vị)"
+  },
+  "seasonHint": {
+    "message": "Cột xanh: tháng thường lãi. Cột đỏ: tháng thường lỗ."
+  },
+  "yearsTitle": {
+    "message": "Từng tháng qua các năm"
+  },
+  "recentTitle": {
+    "message": "30 phiên gần nhất"
+  },
+  "yearsSeen": {
+    "message": "$p1$ năm",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "dir_up": {
+    "message": "Thường tăng"
+  },
+  "dir_down": {
+    "message": "Thường giảm"
+  },
+  "dir_flat": {
+    "message": "Không rõ"
+  },
+  "conf_low": {
+    "message": "Thấp"
+  },
+  "conf_medium": {
+    "message": "Trung bình"
+  },
+  "conf_high": {
+    "message": "Cao"
+  },
+  "col_date": {
+    "message": "Ngày"
+  },
+  "col_open": {
+    "message": "Mở"
+  },
+  "col_high": {
+    "message": "Cao"
+  },
+  "col_low": {
+    "message": "Thấp"
+  },
+  "col_close": {
+    "message": "Đóng"
+  },
+  "col_volume": {
+    "message": "Khối lượng"
+  },
+  "col_check": {
+    "message": "Đối chiếu"
+  },
+  "col_month": {
+    "message": "Tháng"
+  },
+  "col_trend": {
+    "message": "Xu hướng"
+  },
+  "col_avg": {
+    "message": "Trung vị"
+  },
+  "col_hit": {
+    "message": "Tỷ lệ lặp lại"
+  },
+  "col_years": {
+    "message": "Số năm"
+  },
+  "col_confidence": {
+    "message": "Tin cậy"
+  },
+  "col_year": {
+    "message": "Năm"
+  },
+  "check_matched": {
+    "message": "Khớp"
+  },
+  "check_mismatch": {
+    "message": "Lệch"
+  },
+  "check_unchecked": {
+    "message": "Chưa"
+  },
+  "dataTitle": {
+    "message": "Dữ liệu của bạn"
+  },
+  "privacy": {
+    "message": "Mọi dữ liệu chỉ lưu trên máy này. Tiện ích chỉ gọi SSI và DNSE để lấy giá công khai của các mã bạn theo dõi. Chỉ dùng cá nhân, không chia sẻ dữ liệu."
+  },
+  "export": {
+    "message": "Xuất file"
+  },
+  "exported": {
+    "message": "Đã xuất $p1$ mã, $p2$ dòng giá.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "erase": {
+    "message": "Xóa toàn bộ"
+  },
+  "eraseAsk": {
+    "message": "Xóa danh sách, lịch sử và cài đặt? Không thể hoàn tác."
+  },
+  "eraseYes": {
+    "message": "Xóa hết"
+  },
+  "erased": {
+    "message": "Đã xóa toàn bộ dữ liệu."
+  },
+  "errorStorageFull": {
+    "message": "Bộ nhớ trình duyệt đã đầy."
+  },
+  "mismatchNote": {
+    "message": "Lệch ở các năm cũ thường do hai nguồn điều chỉnh cổ tức, chia tách khác nhau."
+  },
+  "baseline": {
+    "message": "So sánh: mua vào tháng bất kỳ và giữ cùng thời gian đã lãi ở $p1$ số lần. Kiểm thử chỉ có giá trị khi cao hơn con số này.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "windowMeaning": {
+    "message": "Ý nghĩa: mua quanh cuối $p1$, bán quanh cuối $p2$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  }
 }

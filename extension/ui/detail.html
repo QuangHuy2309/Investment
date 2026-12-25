@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="detail">
+  <main>
+    <header>
+      <h1 id="title"></h1>
+      <span id="exchange" class="chip"></span>
+      <nav id="tickers" aria-label="tickers"></nav>
+    </header>
+    <p id="error" role="alert"></p>
+
+    <div id="stock" hidden>
+      <p id="quality" class="muted" data-i18n="loading"></p>
+      <ul id="warnings"></ul>
+
+      <section class="card">
+        <div class="cardhead">
+          <h2 data-i18n="priceTitle"></h2>
+          <div id="ranges" class="segmented" role="group"></div>
+        </div>
+        <div id="chart" class="chart"></div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="suggestTitle"></h2>
+        <div id="suggestion"></div>
+        <p class="notice" data-i18n="adviceFull"></p>
+      </section>
+
+      <section class="card" id="seasonCard" hidden>
+        <h2 data-i18n="seasonTitle"></h2>
+        <p class="muted" data-i18n="seasonHint"></p>
+        <div id="season" class="chart"></div>
+        <div class="scroll"><table id="phases"></table></div>
+      </section>
+
+      <section class="card" id="yearsCard" hidden>
+        <h2 data-i18n="yearsTitle"></h2>
+        <div class="scroll"><table id="years" class="heat"></table></div>
+      </section>
+
+      <section class="card">
+        <details>
+          <summary data-i18n="recentTitle"></summary>
+          <div class="scroll"><table id="recent"></table></div>
+        </details>
+      </section>
+    </div>
+
+    <section class="card" id="data">
+      <h2 data-i18n="dataTitle"></h2>
+      <p data-i18n="privacy"></p>
+      <div class="actions">
+        <button type="button" id="export" data-i18n="export"></button>
+        <button type="button" id="erase" class="danger" data-i18n="erase"></button>
+      </div>
+      <div id="eraseConfirm" class="confirm" hidden>
+        <span data-i18n="eraseAsk"></span>
+        <button type="button" id="eraseYes" class="danger" data-i18n="eraseYes"></button>
+        <button type="button" id="eraseNo" data-i18n="cancel"></button>
+      </div>
+      <p id="dataStatus" role="status"></p>
+    </section>
+  </main>
+  <script type="module" src="detail.js"></script>
+</body>
+</html>
