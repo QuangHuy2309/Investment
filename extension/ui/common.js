@@ -1,10 +1,29 @@
-export const locale = chrome.i18n.getUILanguage();
-export const t = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String)) || key;
+import vi from '../_locales/vi/messages.json' with { type: 'json' };
+import en from '../_locales/en/messages.json' with { type: 'json' };
+
+// chrome.i18n only follows the browser's language, so the pages read the same files themselves.
+const LANGUAGES = { vi: 'Tiếng Việt', en: 'English' };
+const saved = (await chrome.storage.local.get('lang')).lang;
+export const locale = LANGUAGES[saved] ? saved : chrome.i18n.getUILanguage().startsWith('vi') ? 'vi' : 'en';
+const messages = locale === 'vi' ? vi : en;
+
+export function t(key, ...subs) {
+  const entry = messages[key];
+  if (!entry) return key;
+  return entry.message.replace(/\$(\w+)\$/g, (_, name) => subs[Number(entry.placeholders[name].content.slice(1)) - 1]);
+}
 export const $ = (id) => document.getElementById(id);
 
 export function translate(root = document) {
   document.documentElement.lang = locale;
   for (const node of root.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
+  const picker = $('lang');
+  picker.setAttribute('aria-label', t('language'));
+  picker.replaceChildren(...Object.entries(LANGUAGES).map(([code, name]) => new Option(name, code, false, code === locale)));
+  picker.addEventListener('change', async () => {
+    await chrome.storage.local.set({ lang: picker.value });
+    location.reload();
+  });
 }
 
 // Fetched values only ever reach the page through textContent.

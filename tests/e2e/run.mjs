@@ -112,6 +112,18 @@ try {
   await popup.shot('popup');
   step('popup shows price, change and source');
 
+  const other = lang === 'vi' ? 'en' : 'vi';
+  const heading = () => popup.run(`document.querySelector('h1').textContent`);
+  const before = await heading();
+  await popup.run(`(() => { const s = document.getElementById('lang'); s.value = '${other}'; s.dispatchEvent(new Event('change')); })()`);
+  await popup.until(`document.documentElement.lang === '${other}' && document.querySelector('h1').textContent.length > 0`);
+  assert.notEqual(await heading(), before, 'language switches');
+  await popup.shot('popup-switched');
+  await popup.run(`chrome.storage.local.set({ lang: '${lang}' })`);
+  await popup.goto(`${base}/popup.html`);
+  await popup.until(`document.querySelectorAll('#list li').length === 3`);
+  step('language can be switched and is remembered');
+
   const page = await open(`${base}/detail.html?s=FPT`, 1000, 900);
   await page.until(`document.querySelectorAll('#phases tr').length === 13`, 90);
   const info = await page.run(`({ quality: document.getElementById('quality').textContent,
@@ -132,6 +144,8 @@ try {
   assert.ok(lastYear.filter((p) => p.check === 'matched').length > 0.95 * lastYear.length, 'the last year matches');
   console.log(`     ${await page.run(`document.getElementById('suggestion').innerText.replace(/\\n+/g, ' | ')`)}`);
   await page.shot('detail');
+  assert.equal(await page.run(`document.querySelectorAll('#suggestion .zone').length`), info.stats ? 2 : 0, 'buy and sell price ranges');
+  await page.shot('zones');
   step('history, chart, suggestion, season tables');
 
   await page.run(`document.getElementById('back').click()`);

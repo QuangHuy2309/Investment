@@ -79,6 +79,29 @@ function backtest(returns, ends) {
 
 const RANK = ['low', 'medium', 'high'];
 
+function quantile(sorted, q) {
+  const at = (sorted.length - 1) * q, i = Math.floor(at);
+  return sorted[i] + ((sorted[i + 1] ?? sorted[i]) - sorted[i]) * (at - i);
+}
+
+// Buy zone: the cheaper part of the last 60 sessions. Sell zone: that price moved by the middle half
+// of what the window did in past years. A statistic of the past, not a forecast.
+function priceZones(rows, ends, window) {
+  const moves = [];
+  for (const year of new Set([...ends.keys()].map((i) => Math.floor(i / 12)))) {
+    const buy = year * 12 + window.buy - 1;
+    const sell = buy + window.months.length;
+    if (ends.has(buy) && ends.has(sell)) moves.push(ends.get(sell) / ends.get(buy) - 1);
+  }
+  if (moves.length < 3) return null;
+  moves.sort((a, b) => a - b);
+  const closes = rows.slice(-60).map((r) => r.close).sort((a, b) => a - b);
+  const buy = { low: quantile(closes, 0.1), high: quantile(closes, 0.35) };
+  const move = { low: quantile(moves, 0.25), high: quantile(moves, 0.75) };
+  const mid = (buy.low + buy.high) / 2;
+  return { buy, sell: { low: mid * (1 + move.low), high: mid * (1 + move.high) }, move, years: moves.length };
+}
+
 export function suggest(rows, today) {
   const returns = monthlyReturns(rows, today);
   if (returns.length < 12) return { refusal: 'short-history', months: returns.length, needed: 12 };
@@ -100,6 +123,7 @@ export function suggest(rows, today) {
     confidence,
     backtest: view === 'year' ? null : backtest(returns, monthEnds(rows, today)),
     trend,
+    zones: window ? priceZones(rows, monthEnds(rows, today), window) : null,
     returns,
     from: rows[0].date,
     months: returns.length,

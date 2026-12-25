@@ -58,6 +58,16 @@ test('rank puts the biggest edge over buying any month first, unscored last', ()
   assert.deepEqual(ranked.map((r) => [r.symbol, r.edge === null ? null : Math.round(r.edge * 100)]), [['TOP', 30], ['LOW', -10], ['NEW', null]]);
 });
 
+test('price zones: buy low in the recent range, sell by how past windows moved', () => {
+  const { zones } = suggest(series(2018, 101, spring), '2026-06-15');
+  const gain = 1.05 ** 3 - 1; // every past window is the three rising months
+  assert.ok(Math.abs(zones.move.low - gain) < 1e-9 && Math.abs(zones.move.high - gain) < 1e-9);
+  assert.ok(zones.buy.low < zones.buy.high);
+  const mid = (zones.buy.low + zones.buy.high) / 2;
+  assert.ok(Math.abs(zones.sell.low - mid * (1 + gain)) < 1e-9);
+  assert.equal(suggest(series(2025, 14, spring), '2026-03-15').zones, null); // under 3 past windows
+});
+
 test('refuses under 12 months, year view under 3 years', () => {
   assert.equal(suggest(series(2026, 8, spring), '2026-09-01').refusal, 'short-history');
   const year = suggest(series(2025, 18, spring), '2026-07-01');

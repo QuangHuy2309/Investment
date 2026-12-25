@@ -66,7 +66,10 @@ function showPrices(rows) {
       r.volume.toLocaleString(), t(`check_${r.check}`)])));
 }
 
-const stat = (label, value, extra = '') => el('div', `stat ${extra}`, el('span', 'muted', label), el('strong', '', value));
+const range = ({ low, high }) => `${fmt.price(low)} – ${fmt.price(high)}`;
+const stat = (label, value, extra = '', note = null) =>
+  el('div', `stat ${extra}`, el('span', 'muted', label), el('strong', '', value), note ? el('span', 'zone', note) : null);
+const windowCell = (month, zone) => el('td', '', fmt.month(month), zone ? el('div', 'muted', range(zone)) : null);
 const describe = (p) => `${fmt.month(p.month)}: ${fmt.percent(p.typical)} · ${t(`dir_${p.direction}`)} · ${t('yearsSeen', p.years)}`;
 
 function showSuggestion(s) {
@@ -78,11 +81,14 @@ function showSuggestion(s) {
   const parts = [];
   if (s.window) {
     parts.push(el('div', 'stats',
-      stat(t('buyWindow'), fmt.month(s.window.buy), 'buy'),
-      stat(t('sellWindow'), fmt.month(s.window.sell), 'sell'),
+      stat(t('buyWindow'), fmt.month(s.window.buy), 'buy', s.zones && range(s.zones.buy)),
+      stat(t('sellWindow'), fmt.month(s.window.sell), 'sell', s.zones && range(s.zones.sell)),
       stat(t('confidence'), t(`conf_${s.confidence}`)),
       stat(t('hitRate'), s.backtest ? t('hitRateValue', fmt.share(s.backtest.hitRate), s.backtest.tests) : t('notEnough'))));
     parts.push(el('p', '', t('windowMeaning', fmt.month(s.window.buy), fmt.month(s.window.sell))));
+    if (s.zones) {
+      parts.push(el('p', 'muted', t('zonesHow', s.zones.years, fmt.percent(s.zones.move.low), fmt.percent(s.zones.move.high))));
+    }
     const lines = s.window.months.map((m) => {
       const p = s.phases[m - 1];
       return el('li', '', t('evidence', fmt.month(m), fmt.share(p.hitRate), p.years, fmt.percent(p.typical)));
@@ -153,8 +159,8 @@ async function showPicks() {
         el('td', '', link),
         el('td', '', s.month.length > 1 ? miniMonth(s) : '–'),
         el('td', '', s.phases ? monthColumns(s.phases, s.window, `${s.symbol}: ${t('seasonTitle')}`, describe) : '–'),
-        s.window ? fmt.month(s.window.buy) : '–',
-        s.window ? fmt.month(s.window.sell) : '–',
+        s.window ? windowCell(s.window.buy, s.zones?.buy) : '–',
+        s.window ? windowCell(s.window.sell, s.zones?.sell) : '–',
         tested ? t('hitRateValue', fmt.share(s.backtest.hitRate), s.backtest.tests) : t(s.refusal || s.window ? 'notEnough' : 'noClearPhase'),
         tested ? fmt.share(s.backtest.baseline) : '–',
         tested ? el('td', s.edge > 0 ? 'up' : 'down', fmt.percent(s.edge)) : '–',

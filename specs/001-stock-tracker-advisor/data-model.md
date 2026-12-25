@@ -38,3 +38,7 @@ An existing row is never changed silently (see AdjustmentEvent).
 `refreshMinutes (default 5, min 1)`. Language follows the browser.
 
 Quote.month: last ~22 daily closes ending at the current price, for the popup mini chart.
+
+Suggestion.zones (null without a window or with under 3 past windows): buy = 10th-35th percentile of the last 60 closes; move = 25th-75th percentile of past window returns; sell = middle of buy moved by move; years. Reference only, not a forecast.
+
+Language: browser default; the user may choose vi or en (storage key `lang`).

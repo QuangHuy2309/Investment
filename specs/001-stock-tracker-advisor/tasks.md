@@ -90,3 +90,5 @@ MVP = Phases 1-3 (T001-T015): load unpacked and check US1. Then US2, US4, US3, e
 - [X] T034 [US3] Mini price chart with month columns, and 12-month typical-return columns, in the ranking table
 - [X] T035 [US3] Ticker selection box for the comparison (hides, never removes), ticker suggestions on the popup field
 - [X] T036 Extension icon and visual cleanup of popup and detail page
+- [X] T037 [US3] Reference buy and sell price ranges (`Suggestion.zones`), on the stock page and in the ranking table
+- [X] T038 Language selector (Vietnamese, English), remembered locally; defaults to the browser language

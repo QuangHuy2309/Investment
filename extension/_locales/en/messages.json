@@ -413,7 +413,7 @@
     "message": "Suggestions across your watchlist"
   },
   "picksHint": {
-    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period."
+    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period. Numbers under a month: reference price range (thousand VND), not a forecast."
   },
   "col_any": {
     "message": "Any month"
@@ -480,5 +480,22 @@
   },
   "back": {
     "message": "Suggestions"
+  },
+  "zonesHow": {
+    "message": "Reference price ranges (thousand VND). Buy: the cheaper part of the last 60 sessions. Sell: the middle of the buy range moved by what this window usually did in $p1$ years ($p2$ to $p3$). This is not a forecast.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "language": {
+    "message": "Language"
   }
 }
