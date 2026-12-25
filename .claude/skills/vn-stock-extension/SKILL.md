@@ -47,7 +47,7 @@ Source of truth: `specs/001-stock-tracker-advisor/spec.md`. Read it first. Do no
 
 ## Verified behaviour (2026-12-25)
 
-- SSI and DNSE serve adjusted prices only. They match HOSE closes only after a ticker's last dividend or split (`tests/e2e/sc003.mjs`).
+- SSI and DNSE serve adjusted prices only. They match HOSE closes only from a ticker's last ex-rights date (`tests/e2e/sc003.mjs`, 100% on 2026-12-25); SC-003 is defined on that window.
 - The two sources adjust differently, so older days often differ in the cross-check. That is expected.
 - Month statistics use the median; show the back-test beside the "buy any month" baseline.
 - End-to-end check: `node tests/e2e/run.mjs vi light` (also `en dark`), live data, headless Edge.

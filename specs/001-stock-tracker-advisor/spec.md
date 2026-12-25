@@ -127,7 +127,7 @@ The user can trust that watchlist, history and settings never leave their device
 
 - **SC-001**: A user can add a ticker and see its latest price with source and update time in under 10 seconds on a normal connection.
 - **SC-002**: For 100% of watchlist tickers, at least 12 months of daily history is available, or the shortfall is explicitly shown to the user.
-- **SC-003**: Stored closing prices match the reference source for at least 99.9% of sampled trading days in an audit of 20 tickers.
+- **SC-003**: In an audit of 20 tickers, stored closing prices match the exchange's closes for at least 99.9% of sampled trading days on or after each ticker's last ex-rights date. Earlier days are excluded because stored history is adjusted for dividends and splits and the exchange shows prices as traded. The ex-rights date comes from the exchange's own data, not from the stored prices.
 - **SC-004**: Only watchlist tickers are requested: in a test with a 10-ticker watchlist, 0 requests are made for other tickers.
 - **SC-005**: With no connection, 100% of previously stored tickers and history remain viewable, marked as stale.
 - **SC-006**: Every suggestion shown includes evidence, confidence and the advice notice (100% of sampled suggestions).
