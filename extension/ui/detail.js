@@ -275,7 +275,11 @@ $('eraseYes').addEventListener('click', async () => {
 
 const item = await header();
 if (location.hash === '#data') $('data').scrollIntoView();
-else if (item) await showStock(item);
+else if (item) {
+  $('back').textContent = `← ${t('back')}`;
+  $('back').hidden = false;
+  await showStock(item);
+}
 else {
   await fillPicker();
   await showPicks();

@@ -134,6 +134,12 @@ try {
   await page.shot('detail');
   step('history, chart, suggestion, season tables');
 
+  await page.run(`document.getElementById('back').click()`);
+  await page.until(`location.hash === '#picks' && !document.getElementById('picks').hidden`);
+  await page.goto(`${base}/detail.html?s=FPT`);
+  await page.until(`document.querySelectorAll('#phases tr').length === 13`, 90);
+  step('back button returns to the suggestions');
+
   await page.run(`document.querySelectorAll('#ranges button')[3].click()`);
   assert.equal(await page.run(`document.querySelectorAll('#ranges button[aria-pressed=true]').length`), 1);
   const box = await page.run(`(() => { document.getElementById('chart').scrollIntoView(); const r = document.querySelector('#chart svg').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);

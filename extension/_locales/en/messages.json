@@ -477,5 +477,8 @@
   },
   "noneSelected": {
     "message": "No tickers selected. Open \"Tickers\" to pick some."
+  },
+  "back": {
+    "message": "Suggestions"
   }
 }

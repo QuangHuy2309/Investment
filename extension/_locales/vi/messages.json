@@ -477,5 +477,8 @@
   },
   "noneSelected": {
     "message": "Chưa chọn mã nào. Mở \"Chọn mã\" để chọn."
+  },
+  "back": {
+    "message": "Bảng gợi ý"
   }
 }

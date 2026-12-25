@@ -86,6 +86,8 @@ svg.small { display: block; flex: none; overflow: visible; }
 /* detail page */
 .detail main { max-width: 1200px; margin: 0 auto; padding: 24px 24px 48px; }
 .detail h1 { font-size: 20px; }
+.back { display: inline-block; margin-bottom: 12px; padding: 4px 12px 4px 8px; border: 1px solid var(--control); border-radius: 8px; color: var(--text); }
+.back:hover { background: var(--surface); text-decoration: none; }
 nav { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
 nav a { padding: 4px 8px; border-radius: 8px; color: var(--secondary); }
 nav a:hover { background: var(--surface); text-decoration: none; }
