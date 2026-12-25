@@ -102,6 +102,7 @@ function showSuggestion(s) {
     t(s.view === 'year' ? 'viewYear' : 'viewMulti', fmt.date(s.from), s.months),
     s.trend ? t(`trend_${s.trend}`) : null,
   ].filter(Boolean).join(' ')));
+  if (s.trend) parts.push(el('p', 'muted', t('trendHow')));
   box.replaceChildren(...parts);
 }
 

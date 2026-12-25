@@ -413,7 +413,7 @@
     "message": "So sánh gợi ý trong danh sách"
   },
   "picksHint": {
-    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ). Đường vàng nét đứt: giá đầu kỳ. Số dưới tháng: khoảng giá tham khảo (nghìn đồng), không phải dự báo."
+    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ). Đường vàng nét đứt: giá đầu kỳ. Số dưới tháng: khoảng giá tham khảo (nghìn đồng), không phải dự báo. Xu hướng: giá so với trung bình 200 phiên (khoảng 10 tháng), không ảnh hưởng thứ hạng."
   },
   "col_any": {
     "message": "Mua tháng bất kỳ"
@@ -497,5 +497,8 @@
   },
   "language": {
     "message": "Ngôn ngữ"
+  },
+  "trendHow": {
+    "message": "Trên/dưới TB 200: so giá đóng cửa mới nhất với giá trung bình của 200 phiên gần nhất (khoảng 10 tháng). Trên: xu hướng dài hạn đang lên. Dưới: đang xuống, nên đợt tăng theo mùa có thể không xảy ra. Chỉ để tham khảo, không đổi tháng mua, bán hay thứ hạng."
   }
 }

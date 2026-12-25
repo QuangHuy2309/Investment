@@ -413,7 +413,7 @@
     "message": "Suggestions across your watchlist"
   },
   "picksHint": {
-    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period. Numbers under a month: reference price range (thousand VND), not a forecast."
+    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period. Numbers under a month: reference price range (thousand VND), not a forecast. Trend: price against its 200-session average (about 10 months); it does not affect the ranking."
   },
   "col_any": {
     "message": "Any month"
@@ -497,5 +497,8 @@
   },
   "language": {
     "message": "Language"
+  },
+  "trendHow": {
+    "message": "200-day trend: compares the latest close with the average close of the last 200 sessions (about 10 months). Above: the longer-term direction is up. Below: it is down, so the seasonal rise may not happen. Context only; it does not change the buy or sell months or the ranking."
   }
 }
