@@ -1,0 +1,20 @@
+{
+  "appName": { "message": "Theo dõi cổ phiếu VN" },
+  "add": { "message": "Thêm" },
+  "remove": { "message": "Xóa" },
+  "symbol": { "message": "Mã cổ phiếu" },
+  "empty": { "message": "Chưa có mã nào." },
+  "delayed": { "message": "Giá trễ" },
+  "stale": { "message": "Dữ liệu cũ" },
+  "noPrice": { "message": "Chưa có giá" },
+  "source": { "message": "Nguồn" },
+  "barTime": { "message": "Giá lúc" },
+  "advice": { "message": "Chỉ để tham khảo, không phải lời khuyên đầu tư. Đơn vị: nghìn đồng." },
+  "errorUnknownSymbol": { "message": "Không tìm thấy mã này." },
+  "errorInvalidSymbol": { "message": "Mã gồm đúng 3 chữ hoặc số." },
+  "errorDuplicate": { "message": "Mã đã có trong danh sách." },
+  "errorFull": { "message": "Danh sách tối đa 50 mã." },
+  "errorNetwork": { "message": "Không kết nối được nguồn dữ liệu." },
+  "errorBadPayload": { "message": "Nguồn dữ liệu trả về sai định dạng." },
+  "errorUnknown": { "message": "Đã xảy ra lỗi." }
+}

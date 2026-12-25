@@ -1,0 +1,20 @@
+{
+  "appName": { "message": "VN Stock Watchlist" },
+  "add": { "message": "Add" },
+  "remove": { "message": "Remove" },
+  "symbol": { "message": "Ticker" },
+  "empty": { "message": "No tickers yet." },
+  "delayed": { "message": "Delayed price" },
+  "stale": { "message": "Stale data" },
+  "noPrice": { "message": "No price yet" },
+  "source": { "message": "Source" },
+  "barTime": { "message": "Price time" },
+  "advice": { "message": "Information only, not financial advice. Unit: thousand VND." },
+  "errorUnknownSymbol": { "message": "Ticker not found." },
+  "errorInvalidSymbol": { "message": "A ticker is exactly 3 letters or digits." },
+  "errorDuplicate": { "message": "Ticker already in the list." },
+  "errorFull": { "message": "The list holds at most 50 tickers." },
+  "errorNetwork": { "message": "Cannot reach the data source." },
+  "errorBadPayload": { "message": "The data source sent an unexpected format." },
+  "errorUnknown": { "message": "Something went wrong." }
+}

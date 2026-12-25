@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1 data-i18n="appName"></h1>
+  <form id="add">
+    <label for="symbol" data-i18n="symbol"></label>
+    <input id="symbol" maxlength="3" required autocomplete="off" spellcheck="false">
+    <button data-i18n="add"></button>
+  </form>
+  <p id="error" role="alert"></p>
+  <p id="empty" data-i18n="empty" hidden></p>
+  <ul id="list"></ul>
+  <p class="note" data-i18n="advice"></p>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

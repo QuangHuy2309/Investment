@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_appName__",
+  "version": "0.1.0",
+  "default_locale": "vi",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": [
+    "https://iboard-api.ssi.com.vn/*",
+    "https://iboard-query.ssi.com.vn/*",
+    "https://services.entrade.com.vn/*"
+  ],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_popup": "ui/popup.html" },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; connect-src https://iboard-api.ssi.com.vn https://iboard-query.ssi.com.vn https://services.entrade.com.vn"
+  }
+}
