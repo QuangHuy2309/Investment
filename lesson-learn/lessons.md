@@ -11,3 +11,8 @@ Format: what happened | lesson | how to apply
 - 2026-12-25 | SC-003 (99.9% match with exchange closes) cannot be met: the free sources serve adjusted prices only | the criterion was written before checking what kind of prices the sources return | check a source's price adjustment before writing accuracy targets; compare only after the last corporate action, or add a raw source.
 - 2026-12-25 | curl to api.hsx.vn gets "Request Rejected"; the same data loads on the hsx.vn page | the exchange blocks non-browser clients | for audits read HOSE's end-of-day statistics page in a browser; do not depend on its API in the extension.
 - 2026-12-25 | restating a failed target as "after the last adjustment" is circular if the cut-off comes from where mismatches stop | the window would be chosen by the result | take the cut-off from independent data: HOSE's ceiling/floor midpoint differs from the previous close on ex-rights dates.
+
+## 2026-12-25 Adding markets
+
+- Generalising one market exposed hidden unit assumptions: an absolute price tolerance (0.011) hid 20% moves in coins below 1; "22 bars = 1 month" is false for 7-day markets; unit and period names were inside translated strings. Grep for literals and units before adding a market.
+- Check data licences before designing: the existing Vietnam sources may not be published.

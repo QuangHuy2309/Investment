@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "VN Stock Watchlist"
+    "message": "Stock & Coin Watchlist"
   },
   "add": {
     "message": "Add"
@@ -9,7 +9,7 @@
     "message": "Remove"
   },
   "symbol": {
-    "message": "Ticker"
+    "message": "Symbol"
   },
   "empty": {
     "message": "No tickers yet."
@@ -33,13 +33,13 @@
     "message": "Ticker not found."
   },
   "errorInvalidSymbol": {
-    "message": "A ticker is exactly 3 letters or digits."
+    "message": "That symbol is not in a valid format."
   },
   "errorDuplicate": {
     "message": "Ticker already in the list."
   },
   "errorFull": {
-    "message": "The list holds at most 50 tickers."
+    "message": "Each market holds at most 50 symbols."
   },
   "errorNetwork": {
     "message": "Cannot reach the data source."
@@ -49,9 +49,6 @@
   },
   "errorUnknown": {
     "message": "Something went wrong."
-  },
-  "symbolHint": {
-    "message": "e.g. FPT"
   },
   "loading": {
     "message": "Loading…"
@@ -352,9 +349,6 @@
   "dataTitle": {
     "message": "Your data"
   },
-  "privacy": {
-    "message": "Everything stays on this device. The extension only calls SSI and DNSE for public prices of the tickers you follow. Private use only; do not redistribute the data."
-  },
   "export": {
     "message": "Export"
   },
@@ -500,5 +494,112 @@
   },
   "trendHow": {
     "message": "200-day trend: compares the latest close with the average close of the last 200 sessions (about 10 months). Above: the longer-term direction is up. Below: it is down, so the seasonal rise may not happen. Context only; it does not change the buy or sell months or the ranking."
+  },
+  "markets": {
+    "message": "Market"
+  },
+  "market_vn": {
+    "message": "Vietnam"
+  },
+  "market_us": {
+    "message": "International"
+  },
+  "market_crypto": {
+    "message": "Crypto"
+  },
+  "symbolHint_vn": {
+    "message": "e.g. FPT"
+  },
+  "symbolHint_us": {
+    "message": "e.g. AAPL"
+  },
+  "symbolHint_crypto": {
+    "message": "e.g. BTC"
+  },
+  "adviceUsd": {
+    "message": "Information only, not financial advice. Unit: US dollars."
+  },
+  "quickAdd": {
+    "message": "Quick add"
+  },
+  "latest": {
+    "message": "Latest price"
+  },
+  "errorNoKey": {
+    "message": "Add your Tiingo key first."
+  },
+  "errorBadKey": {
+    "message": "The data source rejected this key."
+  },
+  "errorRateLimit": {
+    "message": "The data source limit is reached. Try again later."
+  },
+  "errorInvalidKey": {
+    "message": "A key is 20 to 64 letters and digits."
+  },
+  "keyLabel": {
+    "message": "Tiingo API key"
+  },
+  "keyWhy": {
+    "message": "US share prices use your own free key. It stays on this device and is sent only to Tiingo."
+  },
+  "keyGet": {
+    "message": "Get a key at tiingo.com"
+  },
+  "keySave": {
+    "message": "Save key"
+  },
+  "keySaved": {
+    "message": "Tiingo key saved on this device."
+  },
+  "keyRemove": {
+    "message": "Remove key"
+  },
+  "singleSource": {
+    "message": "Single source, not cross-checked"
+  },
+  "priceTitleUsd": {
+    "message": "Adjusted closing price (USD)"
+  },
+  "trendHowCrypto": {
+    "message": "200-day trend: compares the latest close with the average of the last 200 days (about 7 months, coins trade on weekends too). Above: the longer-term direction is up. Below: it is down, so the seasonal rise may not happen. Context only."
+  },
+  "storedHere": {
+    "message": "Everything stays on this device. The extension creates no account and places no trade."
+  },
+  "privacy_vn": {
+    "message": "Only SSI and DNSE are called, for the tickers you follow. Private use only; do not redistribute the data."
+  },
+  "privacy_us": {
+    "message": "Only Tiingo is called, with your key, for the symbols you follow. The data is for your own use; do not share it."
+  },
+  "privacy_crypto": {
+    "message": "Only Coin Metrics is called, for the coins you follow. The data is for non-commercial use."
+  },
+  "creditCrypto": {
+    "message": "Data:"
+  },
+  "creditUs": {
+    "message": "Data sourced by"
+  },
+  "picksHintUsd": {
+    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period. Numbers under a month: reference price range (US dollars), not a forecast. Trend: price against its 200-session average (about 10 months); it does not affect the ranking."
+  },
+  "zonesHowUsd": {
+    "message": "Reference price ranges (US dollars). Buy: the cheaper part of the last 60 sessions. Sell: the middle of the buy range moved by what this window usually did in $p1$ years ($p2$ to $p3$). This is not a forecast.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "picksHintCrypto": {
+    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period. Numbers under a month: reference price range (US dollars), not a forecast. Trend: price against its 200-day average (about 7 months); it does not affect the ranking."
   }
 }

@@ -8,20 +8,24 @@
   <header>
     <img src="../icons/icon48.png" alt="" width="24" height="24">
     <h1 data-i18n="appName"></h1>
-    <span class="links"><a href="detail.html#picks" target="_blank" data-i18n="picksLink"></a> <a href="detail.html#data" target="_blank" data-i18n="dataLink"></a></span>
+    <span class="links" id="links"><a href="detail.html#picks" target="_blank" data-i18n="picksLink"></a> <a href="detail.html#data" target="_blank" data-i18n="dataLink"></a></span>
   </header>
+  <div id="markets" class="segmented tabs" role="group"></div>
+  <section id="keyCard" class="keycard" hidden></section>
   <form id="add">
     <label class="sr" for="symbol" data-i18n="symbol"></label>
-    <input id="symbol" list="tickerList" maxlength="3" required autocomplete="off" spellcheck="false" autofocus>
+    <input id="symbol" list="tickerList" required autocomplete="off" spellcheck="false" autofocus>
     <button class="primary" data-i18n="add"></button>
     <datalist id="tickerList"></datalist>
   </form>
   <p id="error" role="alert"></p>
   <p id="loading" class="muted" data-i18n="loading"></p>
   <p id="empty" class="empty" data-i18n="empty" hidden></p>
+  <div id="ready" class="chips"></div>
   <ul id="list"></ul>
+  <p id="credit" class="note"></p>
   <footer>
-    <p class="note" data-i18n="advice"></p>
+    <p class="note" id="advice"></p>
     <select id="lang"></select>
   </footer>
   <script type="module" src="popup.js"></script>

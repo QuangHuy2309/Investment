@@ -1,9 +1,16 @@
-import { $, t, el, button, fmt, send, errorText, translate } from './common.js';
+import { $, t, el, button, fmt, send, errorText, translate, currentMarket, marketTabs, credit } from './common.js';
+import { keyCard } from './key.js';
 import { lineChart, monthBars, monthColumns, sparkline } from './charts.js';
-import { LARGEST, POPULAR } from './tickers.js';
+import { LARGEST, POPULAR, NAMES } from './tickers.js';
+import { marketOf, tickerOf, keyOf } from '../lib/markets.js';
+import { ENABLED } from '../lib/edition.js';
 
 translate();
 const symbol = new URLSearchParams(location.search).get('s');
+const stockMarket = symbol && ENABLED.includes(marketOf(symbol).id) ? marketOf(symbol).id : null;
+const market = stockMarket ?? await currentMarket();
+const code = symbol ? tickerOf(symbol) : '';
+const usd = market !== 'vn';
 const RANGES = [['range1y', 365], ['range3y', 1096], ['range5y', 1827], ['rangeAll', Infinity]];
 
 // Charts are drawn to the current width; redraw them when the window changes size.
@@ -13,17 +20,17 @@ addEventListener('resize', () => redraw.forEach((draw) => draw()));
 const tableRow = (cells, tag = 'td') => el('tr', '', ...cells.map((c) => (c instanceof Node ? c : el(tag, '', c))));
 
 async function header() {
-  const reply = await send({ type: 'list' });
+  const reply = await send({ type: 'list', market });
   const items = reply.ok ? reply.data : [];
   $('tickers').replaceChildren(...items.map((w) => {
-    const link = el('a', w.symbol === symbol ? 'current' : '', w.symbol);
+    const link = el('a', w.symbol === symbol ? 'current' : '', tickerOf(w.symbol));
     link.href = `?s=${encodeURIComponent(w.symbol)}`;
     return link;
   }));
   const item = items.find((w) => w.symbol === symbol);
-  $('title').textContent = item ? symbol : t('appName');
-  $('exchange').textContent = item && item.exchange !== 'unknown' ? item.exchange : '';
-  document.title = `${item ? `${symbol} · ` : ''}${t('appName')}`;
+  $('title').textContent = item ? code : t('appName');
+  $('exchange').textContent = item ? (item.exchange !== 'unknown' ? item.exchange : NAMES[market]?.[code] ?? '') : '';
+  document.title = `${item ? `${code} · ` : ''}${t('appName')}`;
   return item;
 }
 
@@ -35,7 +42,8 @@ function showQuality(item, rows, events, error) {
     const years = ((Date.parse(rows.at(-1).date) - Date.parse(rows[0].date)) / 31_557_600_000).toFixed(1);
     $('quality').textContent = [
       t('span', fmt.date(rows[0].date), fmt.date(rows.at(-1).date), years, rows.length),
-      t('quality', count('matched'), count('mismatch'), count('unchecked')),
+      // Only Vietnam has a second source to compare with.
+      usd ? t('singleSource') : t('quality', count('matched'), count('mismatch'), count('unchecked')),
       `${t('source')} ${rows.at(-1).source.toUpperCase()}`,
       t('updated', fmt.time(Math.max(...rows.slice(-5).map((r) => r.fetchedAt)))),
     ].join(' · ') + (count('mismatch') ? `. ${t('mismatchNote')}` : '');
@@ -54,16 +62,22 @@ function showPrices(rows) {
   let active = 0;
   const draw = () => {
     const from = new Date(Date.parse(rows.at(-1).date) - Math.min(RANGES[active][1], 36500) * 86_400_000).toISOString().slice(0, 10);
-    lineChart($('chart'), rows.filter((r) => r.date >= from), `${symbol}: ${t('priceTitle')}`);
+    lineChart($('chart'), rows.filter((r) => r.date >= from), `${code}: ${$('priceTitle').textContent}`);
     [...$('ranges').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === active)));
   };
   $('ranges').replaceChildren(...RANGES.map(([key], i) => button('', t(key), () => { active = i; draw(); })));
   draw();
   redraw.set('price', draw);
+  // Coins have one reference price a day; US rows have no second source to check against.
+  const columns = market === 'crypto' ? ['date', 'close']
+    : ['date', 'open', 'high', 'low', 'close', 'volume', ...(usd ? [] : ['check'])];
+  const value = {
+    date: (r) => fmt.date(r.date), open: (r) => fmt.price(r.open), high: (r) => fmt.price(r.high), low: (r) => fmt.price(r.low),
+    close: (r) => fmt.price(r.close), volume: (r) => r.volume.toLocaleString(), check: (r) => t(`check_${r.check}`),
+  };
   $('recent').replaceChildren(
-    tableRow(['date', 'open', 'high', 'low', 'close', 'volume', 'check'].map((k) => t(`col_${k}`)), 'th'),
-    ...rows.slice(-30).reverse().map((r) => tableRow([fmt.date(r.date), ...[r.open, r.high, r.low, r.close].map(fmt.price),
-      r.volume.toLocaleString(), t(`check_${r.check}`)])));
+    tableRow(columns.map((k) => t(`col_${k}`)), 'th'),
+    ...rows.slice(-30).reverse().map((r) => tableRow(columns.map((k) => value[k](r)))));
 }
 
 const range = ({ low, high }) => `${fmt.price(low)} – ${fmt.price(high)}`;
@@ -87,7 +101,7 @@ function showSuggestion(s) {
       stat(t('hitRate'), s.backtest ? t('hitRateValue', fmt.share(s.backtest.hitRate), s.backtest.tests) : t('notEnough'))));
     parts.push(el('p', '', t('windowMeaning', fmt.month(s.window.buy), fmt.month(s.window.sell))));
     if (s.zones) {
-      parts.push(el('p', 'muted', t('zonesHow', s.zones.years, fmt.percent(s.zones.move.low), fmt.percent(s.zones.move.high))));
+      parts.push(el('p', 'muted', t(usd ? 'zonesHowUsd' : 'zonesHow', s.zones.years, fmt.percent(s.zones.move.low), fmt.percent(s.zones.move.high))));
     }
     const lines = s.window.months.map((m) => {
       const p = s.phases[m - 1];
@@ -102,7 +116,7 @@ function showSuggestion(s) {
     t(s.view === 'year' ? 'viewYear' : 'viewMulti', fmt.date(s.from), s.months),
     s.trend ? t(`trend_${s.trend}`) : null,
   ].filter(Boolean).join(' ')));
-  if (s.trend) parts.push(el('p', 'muted', t('trendHow')));
+  if (s.trend) parts.push(el('p', 'muted', t(market === 'crypto' ? 'trendHowCrypto' : 'trendHow')));
   box.replaceChildren(...parts);
 }
 
@@ -138,13 +152,13 @@ function miniMonth(s) {
   const move = s.month.at(-1) / s.month[0] - 1;
   const label = t('monthMove', fmt.percent(move));
   return el('div', `mini ${move > 0 ? 'up' : move < 0 ? 'down' : 'flat'}`,
-    sparkline(s.month, s.monthDates, `${s.symbol}: ${label}`), el('span', '', fmt.percent(move)));
+    sparkline(s.month, s.monthDates, `${tickerOf(s.symbol)}: ${label}`), el('span', '', fmt.percent(move)));
 }
 
 async function showPicks() {
   $('picks').hidden = false;
   $('picksStatus').textContent = t('loading');
-  const reply = await send({ type: 'overview' });
+  const reply = await send({ type: 'overview', market });
   if (!reply.ok) return void ($('picksStatus').textContent = errorText(reply.error));
   const hidden = new Set(await hiddenTickers());
   const items = reply.data.filter((s) => !hidden.has(s.symbol));
@@ -153,13 +167,14 @@ async function showPicks() {
   $('ranking').replaceChildren(
     tableRow(['symbol', 'col_recent', 'col_months', 'buyWindow', 'sellWindow', 'hitRate', 'col_any', 'col_edge', 'confidence', 'col_trend'].map((k) => t(k)), 'th'),
     ...items.map((s) => {
-      const link = el('a', '', s.symbol);
+      const link = el('a', '', tickerOf(s.symbol));
+      link.title = NAMES[market]?.[tickerOf(s.symbol)] ?? '';
       link.href = `?s=${encodeURIComponent(s.symbol)}`;
       const tested = s.edge !== null;
       return tableRow([
         el('td', '', link),
         el('td', '', s.month.length > 1 ? miniMonth(s) : '–'),
-        el('td', '', s.phases ? monthColumns(s.phases, s.window, `${s.symbol}: ${t('seasonTitle')}`, describe) : '–'),
+        el('td', '', s.phases ? monthColumns(s.phases, s.window, `${tickerOf(s.symbol)}: ${t('seasonTitle')}`, describe) : '–'),
         s.window ? windowCell(s.window.buy, s.zones?.buy) : '–',
         s.window ? windowCell(s.window.sell, s.zones?.sell) : '–',
         tested ? t('hitRateValue', fmt.share(s.backtest.hitRate), s.backtest.tests) : t(s.refusal || s.window ? 'notEnough' : 'noClearPhase'),
@@ -176,9 +191,10 @@ const countSelected = () => {
   $('picker').querySelector('summary').textContent = t('pickTitle', boxes().filter((b) => b.checked).length);
 };
 
+// Tickers (not keys) followed in this market.
 async function watchlist() {
-  const reply = await send({ type: 'list' });
-  return reply.ok ? reply.data.map((w) => w.symbol) : [];
+  const reply = await send({ type: 'list', market });
+  return reply.ok ? reply.data.map((w) => tickerOf(w.symbol)) : [];
 }
 
 // Unticking only hides a ticker from the comparison; it stays on the watchlist.
@@ -187,19 +203,21 @@ const hiddenTickers = async () => (await chrome.storage.local.get('hidden')).hid
 async function fillPicker() {
   const listed = await watchlist();
   const hidden = new Set(await hiddenTickers());
-  $('options').replaceChildren(...[...new Set([...listed, ...POPULAR])].sort().map((code) => {
+  $('options').replaceChildren(...[...new Set([...listed, ...POPULAR[market]])].sort().map((code) => {
     const box = el('input', '');
     box.type = 'checkbox';
     box.value = code;
-    box.checked = listed.includes(code) && !hidden.has(code);
-    return el('label', '', box, code);
+    box.checked = listed.includes(code) && !hidden.has(keyOf(market, code));
+    const label = el('label', '', box, code);
+    label.title = NAMES[market]?.[code] ?? '';
+    return label;
   }));
   countSelected();
 }
 
 $('options').addEventListener('change', countSelected);
 $('selTop').addEventListener('click', () => {
-  for (const box of boxes()) box.checked = LARGEST.includes(box.value);
+  for (const box of boxes()) box.checked = LARGEST[market].includes(box.value);
   countSelected();
 });
 $('selNone').addEventListener('click', () => {
@@ -224,10 +242,13 @@ $('apply').addEventListener('click', async () => {
   $('picker').open = false;
   for (const [i, code] of missing.entries()) {
     $('picksStatus').textContent = t('adding', i + 1, missing.length);
-    const reply = await send({ type: 'add', symbol: code });
+    const reply = await send({ type: 'add', market, symbol: code });
     if (!reply.ok && reply.error !== 'duplicate') failed.push(`${code}: ${errorText(reply.error)}`);
   }
-  await chrome.storage.local.set({ hidden: (await watchlist()).filter((code) => !selected.has(code)) });
+  // Hidden keys of the other markets stay as they are.
+  const others = (await hiddenTickers()).filter((key) => marketOf(key).id !== market);
+  const unticked = (await watchlist()).filter((code) => !selected.has(code)).map((code) => keyOf(market, code));
+  await chrome.storage.local.set({ hidden: [...others, ...unticked] });
   $('other').value = '';
   await header();
   await fillPicker();
@@ -261,7 +282,7 @@ $('export').addEventListener('click', async () => {
   if (!reply.ok) return void ($('dataStatus').textContent = errorText(reply.error));
   const link = el('a', '');
   link.href = URL.createObjectURL(new Blob([JSON.stringify(reply.data)], { type: 'application/json' }));
-  link.download = `vn-stock-${reply.data.exportedAt.slice(0, 10)}.json`;
+  link.download = `stock-watch-${reply.data.exportedAt.slice(0, 10)}.json`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000); // revoking at once can cancel the download
   $('dataStatus').textContent = t('exported', reply.data.watchlist.length, reply.data.prices.length);
@@ -280,9 +301,17 @@ $('eraseYes').addEventListener('click', async () => {
   }
 });
 
+marketTabs($('markets'), market, (id) => { location.href = `detail.html?m=${id}#picks`; });
+$('priceTitle').textContent = t(usd ? 'priceTitleUsd' : 'priceTitle');
+$('picksHint').textContent = t({ vn: 'picksHint', us: 'picksHintUsd', crypto: 'picksHintCrypto' }[market]);
+$('privacy').textContent = t(`privacy_${market}`);
+credit($('credit'), market);
+await keyCard($('keyCard'), market, () => location.reload());
+
 const item = await header();
 if (location.hash === '#data') $('data').scrollIntoView();
 else if (item) {
+  $('back').href = `detail.html?m=${market}#picks`;
   $('back').textContent = `← ${t('back')}`;
   $('back').hidden = false;
   await showStock(item);

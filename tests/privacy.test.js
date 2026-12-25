@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 
 const root = fileURLToPath(new URL('../extension/', import.meta.url));
-const HOSTS = ['https://iboard-api.ssi.com.vn', 'https://iboard-query.ssi.com.vn', 'https://services.entrade.com.vn'];
+const HOSTS = ['https://iboard-api.ssi.com.vn', 'https://iboard-query.ssi.com.vn', 'https://services.entrade.com.vn',
+  'https://api.tiingo.com', 'https://community-api.coinmetrics.io'];
+// Plain links the user may click (credit and key pages). The CSP blocks requests to them.
+const LINKS = ['https://www.tiingo.com', 'https://coinmetrics.io', 'https://creativecommons.org'];
 const files = readdirSync(root, { recursive: true }).filter((f) => /\.(js|html|css|json)$/.test(f));
 const read = (f) => readFileSync(join(root, f), 'utf8');
 
@@ -15,17 +18,27 @@ test('manifest asks only for what it needs', () => {
   assert.deepEqual(manifest.host_permissions, HOSTS.map((h) => `${h}/*`));
   assert.equal(manifest.externally_connectable, undefined);
   assert.equal(manifest.content_scripts, undefined);
+  assert.match(manifest.content_security_policy.extension_pages, new RegExp(`connect-src ${HOSTS.join(' ')}$`));
 });
 
 test('no other server, no eval, no HTML injection', () => {
   for (const file of files) {
     const text = read(file);
     for (const [url] of text.matchAll(/https?:\/\/[^\s'"`/;)$]+/g)) {
-      assert.ok([...HOSTS, 'http://www.w3.org'].includes(url), `${relative('.', file)}: ${url}`);
+      assert.ok([...HOSTS, ...LINKS, 'http://www.w3.org'].includes(url), `${relative('.', file)}: ${url}`);
     }
     assert.doesNotMatch(text, /\beval\(|new Function|innerHTML|outerHTML|insertAdjacentHTML|document\.write/, file);
     assert.doesNotMatch(text, /XMLHttpRequest|sendBeacon|WebSocket/, file);
   }
+});
+
+test('the API key is never exported or sent back to a page', () => {
+  const background = read('background.js');
+  const exported = background.slice(background.indexOf('async export()'), background.indexOf('async eraseAll()'));
+  assert.doesNotMatch(exported, /tiingoKey/);
+  assert.equal(background.match(/tiingoKey/g).length, 4); // remove, set, and the two parts of the saved check
+  assert.match(background, /return \{ saved: Boolean\(\(await chrome\.storage\.local\.get\('tiingoKey'\)\)\.tiingoKey\) \};/);
+  assert.doesNotMatch(background + read(join('sources', 'tiingo.js')), /console\./);
 });
 
 test('locales define the same keys, and every key used exists', () => {

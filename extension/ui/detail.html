@@ -15,7 +15,9 @@
       <nav id="tickers" aria-label="tickers"></nav>
       <select id="lang"></select>
     </header>
+    <div id="markets" class="segmented tabs" role="group"></div>
     <p id="error" role="alert"></p>
+    <section class="card keycard" id="keyCard" hidden></section>
 
     <section class="card" id="picks" hidden>
       <div class="cardhead">
@@ -30,13 +32,13 @@
             <div id="options" class="options"></div>
             <label class="muted" for="other" data-i18n="otherCode"></label>
             <div class="actions">
-              <input id="other" maxlength="3" autocomplete="off" spellcheck="false">
+              <input id="other" maxlength="10" autocomplete="off" spellcheck="false">
               <button type="button" id="apply" class="primary" data-i18n="compare"></button>
             </div>
           </div>
         </details>
       </div>
-      <p class="muted" data-i18n="picksHint"></p>
+      <p class="muted" id="picksHint"></p>
       <p id="picksStatus" role="status"></p>
       <div class="scroll"><table id="ranking"></table></div>
       <p class="notice" data-i18n="adviceFull"></p>
@@ -48,7 +50,7 @@
 
       <section class="card">
         <div class="cardhead">
-          <h2 data-i18n="priceTitle"></h2>
+          <h2 id="priceTitle"></h2>
           <div id="ranges" class="segmented" role="group"></div>
         </div>
         <div id="chart" class="chart"></div>
@@ -82,7 +84,8 @@
 
     <section class="card" id="data">
       <h2 data-i18n="dataTitle"></h2>
-      <p data-i18n="privacy"></p>
+      <p id="privacy"></p>
+      <p data-i18n="storedHere"></p>
       <div class="actions">
         <button type="button" id="export" data-i18n="export"></button>
         <button type="button" id="erase" class="danger" data-i18n="erase"></button>
@@ -94,6 +97,7 @@
       </div>
       <p id="dataStatus" role="status"></p>
     </section>
+    <p id="credit" class="note"></p>
   </main>
   <script type="module" src="detail.js"></script>
 </body>

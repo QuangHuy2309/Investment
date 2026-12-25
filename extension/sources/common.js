@@ -1,20 +1,21 @@
 export class SourceError extends Error {
   constructor(kind, message = kind) {
     super(message);
-    this.kind = kind; // "unknown-symbol" | "network" | "bad-payload"
+    this.kind = kind; // "unknown-symbol" | "network" | "bad-payload" | "no-key" | "bad-key" | "rate-limit"
   }
 }
 
 export const isSymbol = (s) => /^[A-Z0-9]{3}$/.test(s);
 
-export async function fetchJson(url) {
+export async function fetchJson(url, { headers } = {}) {
   let res;
   try {
-    res = await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000) });
+    res = await fetch(url, { headers, credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000) });
   } catch (e) {
     throw new SourceError('network', e.message);
   }
-  if (!res.ok) throw new SourceError(res.status === 400 ? 'unknown-symbol' : 'network', `HTTP ${res.status}`);
+  const KINDS = { 400: 'unknown-symbol', 401: 'bad-key', 403: headers ? 'bad-key' : 'network', 404: 'unknown-symbol', 429: 'rate-limit' };
+  if (!res.ok) throw new SourceError(KINDS[res.status] ?? 'network', `HTTP ${res.status}`);
   try {
     return await res.json();
   } catch {

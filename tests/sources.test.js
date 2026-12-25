@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as ssi from '../extension/sources/ssi.js';
 import * as dnse from '../extension/sources/dnse.js';
+import * as coinmetrics from '../extension/sources/coinmetrics.js';
+import * as tiingo from '../extension/sources/tiingo.js';
 import { toBars } from '../extension/sources/common.js';
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url)));
@@ -61,4 +63,51 @@ test('invalid bars are dropped, numeric strings accepted', () => {
 
 test('non-numeric value is a bad payload', () => {
   assert.throws(() => toBars({ t: [1], o: ['x'], h: [1], l: [1], c: [1], v: [1] }), kind('bad-payload'));
+});
+
+test('coin metrics: daily closes, live price, unknown coin', async () => {
+  reply({ data: [{ asset: 'doge', time: '2026-12-23T00:00:00.000000000Z', PriceUSD: '0.0496897821967107' }] });
+  const [bar] = await coinmetrics.daily('DOGE', 0, 86400);
+  assert.equal(bar.date, '2026-12-23');
+  assert.equal(bar.close, 0.0496897821967107);
+  assert.equal(bar.high, bar.low);
+  reply({ data: [{ asset: 'btc', time: '2026-12-25T06:52:00.000000000Z', ReferenceRateUSD: '49650.51' }] });
+  assert.equal((await coinmetrics.intraday('BTC'))[0].close, 49650.51);
+  reply({ error: {} }, 400);
+  await assert.rejects(coinmetrics.daily('TON', 0, 1), kind('unknown-symbol'));
+  reply({ data: [{ time: '2026-12-23T00:00:00Z', PriceUSD: 'x' }] });
+  await assert.rejects(coinmetrics.daily('BTC', 0, 1), kind('bad-payload'));
+  globalThis.fetch = async () => assert.fail('must not fetch');
+  await assert.rejects(coinmetrics.daily('BTC&x', 0, 1), kind('unknown-symbol'));
+});
+
+const stored = (value) => { globalThis.chrome = { storage: { local: { get: async () => value } } }; };
+
+test('tiingo: key in the header only, adjusted prices, errors by status', async () => {
+  stored({});
+  globalThis.fetch = async () => assert.fail('must not fetch without a key');
+  await assert.rejects(tiingo.daily('AAPL', 0, 1), kind('no-key'));
+
+  stored({ tiingoKey: 'k'.repeat(40) });
+  let seen;
+  const answer = (body, status = 200) => {
+    globalThis.fetch = async (url, options) => { seen = { url, options }; return { ok: status < 400, status, json: async () => body }; };
+  };
+  answer([{ date: '2026-12-23T00:00:00.000Z', close: 500, adjOpen: 10, adjHigh: 11, adjLow: 9, adjClose: 10.5, adjVolume: 100 }]);
+  const [bar] = await tiingo.daily('AAPL', 0, 86400);
+  assert.deepEqual([bar.date, bar.close], ['2026-12-23', 10.5]);
+  assert.equal(seen.options.headers.Authorization, `Token ${'k'.repeat(40)}`);
+  assert.doesNotMatch(seen.url, /kkk|token/);
+  assert.equal(seen.options.credentials, 'omit');
+
+  answer([{ tngoLast: 271.5, timestamp: '2026-12-24T16:00:00-05:00' }]);
+  assert.deepEqual((await tiingo.intraday('AAPL'))[0].date, '2026-12-24');
+  answer({ exchangeCode: 'SHE' });
+  await assert.rejects(tiingo.info('AAPL'), kind('unknown-symbol'));
+  answer({ exchangeCode: 'NASDAQ' });
+  assert.equal((await tiingo.info('AAPL')).exchange, 'NASDAQ');
+  answer({}, 401);
+  await assert.rejects(tiingo.daily('AAPL', 0, 1), kind('bad-key'));
+  answer({}, 429);
+  await assert.rejects(tiingo.daily('AAPL', 0, 1), kind('rate-limit'));
 });

@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Theo dõi cổ phiếu VN"
+    "message": "Theo dõi cổ phiếu & coin"
   },
   "add": {
     "message": "Thêm"
@@ -9,7 +9,7 @@
     "message": "Xóa"
   },
   "symbol": {
-    "message": "Mã cổ phiếu"
+    "message": "Mã"
   },
   "empty": {
     "message": "Chưa có mã nào."
@@ -33,13 +33,13 @@
     "message": "Không tìm thấy mã này."
   },
   "errorInvalidSymbol": {
-    "message": "Mã gồm đúng 3 chữ hoặc số."
+    "message": "Mã không đúng định dạng."
   },
   "errorDuplicate": {
     "message": "Mã đã có trong danh sách."
   },
   "errorFull": {
-    "message": "Danh sách tối đa 50 mã."
+    "message": "Mỗi thị trường tối đa 50 mã."
   },
   "errorNetwork": {
     "message": "Không kết nối được nguồn dữ liệu."
@@ -49,9 +49,6 @@
   },
   "errorUnknown": {
     "message": "Đã xảy ra lỗi."
-  },
-  "symbolHint": {
-    "message": "VD: FPT"
   },
   "loading": {
     "message": "Đang tải…"
@@ -352,9 +349,6 @@
   "dataTitle": {
     "message": "Dữ liệu của bạn"
   },
-  "privacy": {
-    "message": "Mọi dữ liệu chỉ lưu trên máy này. Tiện ích chỉ gọi SSI và DNSE để lấy giá công khai của các mã bạn theo dõi. Chỉ dùng cá nhân, không chia sẻ dữ liệu."
-  },
   "export": {
     "message": "Xuất file"
   },
@@ -500,5 +494,112 @@
   },
   "trendHow": {
     "message": "Trên/dưới TB 200: so giá đóng cửa mới nhất với giá trung bình của 200 phiên gần nhất (khoảng 10 tháng). Trên: xu hướng dài hạn đang lên. Dưới: đang xuống, nên đợt tăng theo mùa có thể không xảy ra. Chỉ để tham khảo, không đổi tháng mua, bán hay thứ hạng."
+  },
+  "markets": {
+    "message": "Thị trường"
+  },
+  "market_vn": {
+    "message": "Việt Nam"
+  },
+  "market_us": {
+    "message": "Quốc tế"
+  },
+  "market_crypto": {
+    "message": "Coin"
+  },
+  "symbolHint_vn": {
+    "message": "VD: FPT"
+  },
+  "symbolHint_us": {
+    "message": "VD: AAPL"
+  },
+  "symbolHint_crypto": {
+    "message": "VD: BTC"
+  },
+  "adviceUsd": {
+    "message": "Chỉ để tham khảo, không phải lời khuyên đầu tư. Đơn vị: đô la Mỹ."
+  },
+  "quickAdd": {
+    "message": "Thêm nhanh"
+  },
+  "latest": {
+    "message": "Giá mới nhất"
+  },
+  "errorNoKey": {
+    "message": "Cần nhập khóa Tiingo của bạn trước."
+  },
+  "errorBadKey": {
+    "message": "Nguồn dữ liệu từ chối khóa này."
+  },
+  "errorRateLimit": {
+    "message": "Đã hết lượt gọi nguồn dữ liệu, thử lại sau."
+  },
+  "errorInvalidKey": {
+    "message": "Khóa chỉ gồm chữ và số, 20 đến 64 ký tự."
+  },
+  "keyLabel": {
+    "message": "Khóa API Tiingo"
+  },
+  "keyWhy": {
+    "message": "Giá cổ phiếu Mỹ lấy bằng khóa miễn phí của chính bạn. Khóa chỉ lưu trên máy này và chỉ gửi tới Tiingo."
+  },
+  "keyGet": {
+    "message": "Lấy khóa tại tiingo.com"
+  },
+  "keySave": {
+    "message": "Lưu khóa"
+  },
+  "keySaved": {
+    "message": "Đã lưu khóa Tiingo trên máy này."
+  },
+  "keyRemove": {
+    "message": "Xóa khóa"
+  },
+  "singleSource": {
+    "message": "Một nguồn, chưa đối chiếu"
+  },
+  "priceTitleUsd": {
+    "message": "Giá đóng cửa đã điều chỉnh (USD)"
+  },
+  "trendHowCrypto": {
+    "message": "Trên/dưới TB 200: so giá mới nhất với giá trung bình của 200 ngày gần nhất (khoảng 7 tháng, coin giao dịch cả cuối tuần). Trên: xu hướng dài hạn đang lên. Dưới: đang xuống, nên đợt tăng theo mùa có thể không xảy ra. Chỉ để tham khảo."
+  },
+  "storedHere": {
+    "message": "Mọi dữ liệu chỉ lưu trên máy này. Tiện ích không tạo tài khoản, không đặt lệnh."
+  },
+  "privacy_vn": {
+    "message": "Chỉ gọi SSI và DNSE để lấy giá của các mã bạn theo dõi. Chỉ dùng cá nhân, không chia sẻ dữ liệu."
+  },
+  "privacy_us": {
+    "message": "Chỉ gọi Tiingo, bằng khóa của bạn, cho các mã bạn theo dõi. Dữ liệu chỉ để bạn dùng, không chia sẻ lại."
+  },
+  "privacy_crypto": {
+    "message": "Chỉ gọi Coin Metrics cho các coin bạn theo dõi. Dữ liệu chỉ dùng phi thương mại."
+  },
+  "creditCrypto": {
+    "message": "Dữ liệu:"
+  },
+  "creditUs": {
+    "message": "Dữ liệu từ"
+  },
+  "picksHintUsd": {
+    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ). Đường vàng nét đứt: giá đầu kỳ. Số dưới tháng: khoảng giá tham khảo (đô la Mỹ), không phải dự báo. Xu hướng: giá so với trung bình 200 phiên (khoảng 10 tháng), không ảnh hưởng thứ hạng."
+  },
+  "zonesHowUsd": {
+    "message": "Khoảng giá tham khảo (đô la Mỹ). Mua: vùng giá thấp của 60 phiên gần nhất. Bán: giá giữa vùng mua cộng mức thay đổi thường gặp của giai đoạn này trong $p1$ năm ($p2$ đến $p3$). Đây không phải dự báo.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "picksHintCrypto": {
+    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ). Đường vàng nét đứt: giá đầu kỳ. Số dưới tháng: khoảng giá tham khảo (đô la Mỹ), không phải dự báo. Xu hướng: giá so với trung bình 200 ngày (khoảng 7 tháng), không ảnh hưởng thứ hạng."
   }
 }

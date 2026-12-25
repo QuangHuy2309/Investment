@@ -1,5 +1,6 @@
 import vi from '../_locales/vi/messages.json' with { type: 'json' };
 import en from '../_locales/en/messages.json' with { type: 'json' };
+import { ENABLED } from '../lib/edition.js';
 
 // chrome.i18n only follows the browser's language, so the pages read the same files themselves.
 const LANGUAGES = { vi: 'Tiếng Việt', en: 'English' };
@@ -13,6 +14,36 @@ export function t(key, ...subs) {
   return entry.message.replace(/\$(\w+)\$/g, (_, name) => subs[Number(entry.placeholders[name].content.slice(1)) - 1]);
 }
 export const $ = (id) => document.getElementById(id);
+
+// The selected market is remembered; a page link may force one with ?m=.
+export async function currentMarket() {
+  const asked = new URLSearchParams(location.search).get('m') ?? (await chrome.storage.local.get('market')).market;
+  return ENABLED.includes(asked) ? asked : ENABLED[0];
+}
+
+export function marketTabs(node, current, choose) {
+  node.hidden = ENABLED.length < 2;
+  node.setAttribute('aria-label', t('markets'));
+  node.replaceChildren(...ENABLED.map((id) => {
+    const tab = button('', t(`market_${id}`), async () => {
+      if (tab.getAttribute('aria-pressed') === 'true') return;
+      await chrome.storage.local.set({ market: id });
+      choose(id);
+    });
+    tab.setAttribute('aria-pressed', String(id === current));
+    return tab;
+  }));
+}
+
+// Required credit for the sources that ask for one.
+export function credit(node, market) {
+  const link = (href, text) => Object.assign(el('a', '', text), { href, target: '_blank', rel: 'noreferrer' });
+  const parts = {
+    crypto: () => [t('creditCrypto'), ' ', link('https://coinmetrics.io', 'Coin Metrics'), ', ', link('https://creativecommons.org/licenses/by-nc/4.0/', 'CC BY-NC 4.0')],
+    us: () => [t('creditUs'), ' ', link('https://www.tiingo.com', 'Tiingo')],
+  };
+  node.replaceChildren(...(parts[market]?.() ?? []));
+}
 
 export function translate(root = document) {
   document.documentElement.lang = locale;
@@ -43,14 +74,18 @@ export function button(className, label, onClick) {
 
 const price = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const signed = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
+// Coins worth fractions of a cent must not show as zero.
+const tiny = new Intl.NumberFormat(locale, { maximumSignificantDigits: 4 });
+const tinySigned = new Intl.NumberFormat(locale, { maximumSignificantDigits: 3, signDisplay: 'exceptZero' });
+const small = (n) => n !== 0 && Math.abs(n) < 1;
 const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' });
 const share = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
 const monthName = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' });
 const day = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
 
 export const fmt = {
-  price: (n) => price.format(n),
-  signed: (n) => signed.format(n),
+  price: (n) => (small(n) ? tiny : price).format(n),
+  signed: (n) => (small(n) ? tinySigned : signed).format(n),
   percent: (n) => percent.format(n),
   share: (n) => share.format(n),
   month: (m) => monthName.format(Date.UTC(2000, m - 1, 1)),
@@ -60,7 +95,7 @@ export const fmt = {
 
 const ERRORS = {
   'unknown-symbol': 'errorUnknownSymbol', 'invalid-symbol': 'errorInvalidSymbol', duplicate: 'errorDuplicate',
-  full: 'errorFull', network: 'errorNetwork', 'bad-payload': 'errorBadPayload', 'storage-full': 'errorStorageFull',
+  full: 'errorFull', network: 'errorNetwork', 'no-key': 'errorNoKey', 'bad-key': 'errorBadKey', 'rate-limit': 'errorRateLimit', 'invalid-key': 'errorInvalidKey', 'bad-payload': 'errorBadPayload', 'storage-full': 'errorStorageFull',
 };
 export const errorText = (kind) => t(ERRORS[kind] ?? 'errorUnknown');
 

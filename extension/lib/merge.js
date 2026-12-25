@@ -1,4 +1,5 @@
-export const sameClose = (a, b) => Math.abs(a - b) <= Math.max(0.001 * a, 0.011) + 1e-9;
+// The absolute allowance covers rounding of quoted prices; below 1 unit only the relative one is meaningful.
+export const sameClose = (a, b) => Math.abs(a - b) <= Math.max(0.001 * a, a < 1 ? 0 : 0.011) + 1e-9;
 
 // Sources rewrite past prices after splits and dividends: report the first stored day that changed.
 export function findAdjustment(existing, fetched) {
