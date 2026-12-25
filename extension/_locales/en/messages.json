@@ -416,7 +416,7 @@
     "message": "Add the 10 largest HOSE companies"
   },
   "picksHint": {
-    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck."
+    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red)."
   },
   "col_any": {
     "message": "Any month"
@@ -451,5 +451,11 @@
         "content": "$1"
       }
     }
+  },
+  "col_recent": {
+    "message": "Last month"
+  },
+  "col_months": {
+    "message": "Typical month by month"
   }
 }

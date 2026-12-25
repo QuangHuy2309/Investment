@@ -49,11 +49,11 @@ function row({ symbol, exchange, quote, stale, status, noRecentTrade }) {
     ? `${t('delayed')} · ${quote.barTime ? fmt.time(quote.barTime) : fmt.date(quote.barDate)} · ${quote.source.toUpperCase()}`
     : t('noPrice');
   let mini = null;
-  if (quote?.month?.length > 1) {
+  if (quote?.monthDates?.length > 1) {
     const move = quote.month.at(-1) / quote.month[0] - 1;
     const label = t('monthMove', fmt.percent(move));
     const trend = move > 0 ? 'up' : move < 0 ? 'down' : 'flat';
-    mini = el('div', `mini ${trend}`, sparkline(quote.month, `${symbol}: ${label}`), el('span', '', label));
+    mini = el('div', `mini ${trend}`, sparkline(quote.month, quote.monthDates, `${symbol}: ${label}`), el('span', '', label));
   }
   const metaLine = el('div', 'muted', meta);
   if (quote) metaLine.title = `${t('fetchedAt')} ${fmt.time(quote.fetchedAt)}`;

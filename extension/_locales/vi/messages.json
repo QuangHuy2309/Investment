@@ -416,7 +416,7 @@
     "message": "Thêm 10 mã vốn hóa lớn nhất HOSE"
   },
   "picksHint": {
-    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn."
+    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ)."
   },
   "col_any": {
     "message": "Mua tháng bất kỳ"
@@ -451,5 +451,11 @@
         "content": "$1"
       }
     }
+  },
+  "col_recent": {
+    "message": "1 tháng qua"
+  },
+  "col_months": {
+    "message": "Lãi/lỗ điển hình theo tháng"
   }
 }

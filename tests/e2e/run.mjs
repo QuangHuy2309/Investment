@@ -195,13 +195,17 @@ try {
   await popup.until(`document.querySelectorAll('#list li').length === 2`);
   step('remove asks about history, then removes');
 
-  const picks = await open(`${base}/detail.html#picks`, 1000, 700);
+  const picks = await open(`${base}/detail.html#picks`, 1150, 700);
   await picks.until(`!document.getElementById('picks').hidden`);
   await picks.run(`document.getElementById('addTop').click()`);
   await picks.until(`!document.getElementById('addTop').disabled`, 240);
   const table = await picks.run(`[...document.querySelectorAll('#ranking tr')].map((r) => [...r.cells].map((c) => c.textContent).join(' | '))`);
   assert.ok(table.length >= 11, 'every watchlist ticker is ranked');
   console.log(table.map((r) => `     ${r}`).join('\n'));
+  assert.ok(await picks.run(`document.querySelectorAll('#ranking polyline').length`) >= 10, 'price chart per row');
+  assert.ok(await picks.run(`document.querySelectorAll('#ranking rect').length`) >= 120, 'month columns per row');
+  assert.equal(await picks.run(`document.documentElement.scrollWidth > innerWidth`), false, 'no page overflow');
+  assert.ok(await picks.run(`(() => { const box = document.getElementById('ranking').parentElement; return box.scrollWidth <= box.clientWidth; })()`), 'ranking table fits');
   await picks.shot('picks');
   step('add the 10 largest and rank suggestions');
 

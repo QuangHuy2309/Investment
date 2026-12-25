@@ -87,3 +87,4 @@ MVP = Phases 1-3 (T001-T015): load unpacked and check US1. Then US2, US4, US3, e
 - [X] T031 [US3] `rank` in `extension/lib/season.js` with test, `overview` message in `extension/background.js`
 - [X] T032 [US3] Ranking table and "add 10 largest HOSE" button in `extension/ui/detail.html`/`detail.js`, popup link, locales. Only watchlist tickers are requested; the list of 10 is fixed (as of 2026-12-24)
 - [X] T033 [US1] One-month mini chart per popup row (`Quote.month`, no extra requests)
+- [X] T034 [US3] Mini price chart with month columns, and 12-month typical-return columns, in the ranking table

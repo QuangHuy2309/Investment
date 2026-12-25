@@ -18,6 +18,11 @@ const locked = (task) => (queue = queue.catch(() => {}).then(task));
 let historyQueue = Promise.resolve();
 const historyLocked = (task) => (historyQueue = historyQueue.catch(() => {}).then(task));
 
+const monthOf = (bars) => {
+  const recent = bars.slice(-22);
+  return { month: recent.map((d) => d.close), monthDates: recent.map((d) => d.date) };
+};
+
 async function quoteFrom(source, symbol) {
   const now = Math.floor(Date.now() / 1000);
   const days = await source.daily(symbol, now - 45 * DAY, now);
@@ -37,7 +42,7 @@ async function quoteFrom(source, symbol) {
     fetchedAt: Date.now(),
     source: source.id,
     // About one month of closes for the popup's mini chart.
-    month: [...days.filter((d) => d.date < last.date).slice(-21), last].map((d) => d.close),
+    ...monthOf([...days.filter((d) => d.date < last.date), last]),
   };
 }
 
@@ -187,7 +192,7 @@ const handlers = {
     const quotes = await store.get('quotes');
     const maxAge = refreshMinutes * 60_000;
     const due = (await store.get('watchlist'))
-      .filter((w) => !quotes[w.symbol]?.month || (isMarketOpen() && Date.now() - quotes[w.symbol].fetchedAt > maxAge))
+      .filter((w) => !quotes[w.symbol]?.monthDates || (isMarketOpen() && Date.now() - quotes[w.symbol].fetchedAt > maxAge))
       .map((w) => w.symbol);
     if (due.length) await refresh(due);
     const fresh = await store.get('quotes');
@@ -222,7 +227,8 @@ const historyHandlers = {
     const items = [];
     for (const { symbol } of await store.get('watchlist')) {
       await historyLocked(() => updateHistory(symbol)).catch(() => {}); // stored history is still usable
-      items.push({ symbol, ...(await historyHandlers.suggest({ symbol })) });
+      const recent = monthOf(await store.getPrices(symbol));
+      items.push({ symbol, ...recent, ...(await historyHandlers.suggest({ symbol })) });
     }
     return rank(items);
   },

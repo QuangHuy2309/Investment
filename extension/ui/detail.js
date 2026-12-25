@@ -1,5 +1,5 @@
 import { $, t, el, button, fmt, send, errorText, translate } from './common.js';
-import { lineChart, monthBars } from './charts.js';
+import { lineChart, monthBars, monthColumns, sparkline } from './charts.js';
 
 translate();
 const symbol = new URLSearchParams(location.search).get('s');
@@ -129,6 +129,13 @@ function showSeason(s) {
 // Largest HOSE companies by market value (listed shares x close), as of 2026-12-24.
 const LARGEST = 'VIC VHM VCB CTG TCB VPB BID VPL GAS MBB'.split(' ');
 
+function miniMonth(s) {
+  const move = s.month.at(-1) / s.month[0] - 1;
+  const label = t('monthMove', fmt.percent(move));
+  return el('div', `mini ${move > 0 ? 'up' : move < 0 ? 'down' : 'flat'}`,
+    sparkline(s.month, s.monthDates, `${s.symbol}: ${label}`), el('span', '', fmt.percent(move)));
+}
+
 async function showPicks() {
   $('picks').hidden = false;
   $('picksStatus').textContent = t('loading');
@@ -137,13 +144,15 @@ async function showPicks() {
   $('picksStatus').textContent = reply.data.length ? '' : t('empty');
   if (!reply.data.length) return void $('ranking').replaceChildren();
   $('ranking').replaceChildren(
-    tableRow(['symbol', 'buyWindow', 'sellWindow', 'hitRate', 'col_any', 'col_edge', 'confidence', 'col_trend'].map((k) => t(k)), 'th'),
+    tableRow(['symbol', 'col_recent', 'col_months', 'buyWindow', 'sellWindow', 'hitRate', 'col_any', 'col_edge', 'confidence', 'col_trend'].map((k) => t(k)), 'th'),
     ...reply.data.map((s) => {
       const link = el('a', '', s.symbol);
       link.href = `?s=${encodeURIComponent(s.symbol)}`;
       const tested = s.edge !== null;
       return tableRow([
         el('td', '', link),
+        el('td', '', s.month.length > 1 ? miniMonth(s) : '–'),
+        el('td', '', s.phases ? monthColumns(s.phases, s.window, `${s.symbol}: ${t('seasonTitle')}`, describe) : '–'),
         s.window ? fmt.month(s.window.buy) : '–',
         s.window ? fmt.month(s.window.sell) : '–',
         tested ? t('hitRateValue', fmt.share(s.backtest.hitRate), s.backtest.tests) : t(s.refusal || s.window ? 'notEnough' : 'noClearPhase'),

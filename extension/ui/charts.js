@@ -97,14 +97,44 @@ export function monthBars(host, phases, label, describe) {
   });
 }
 
-// A bare line for list rows. The text beside it carries the numbers.
-export function sparkline(closes, label) {
-  const W = 96, H = 28;
+// Small charts for list and table rows. The text beside them carries the numbers.
+function small(W, H, label) {
+  return svg('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': label, class: 'small' });
+}
+
+// About one month of closes, with a column per calendar month so the dates can be read off.
+export function sparkline(closes, dates, label) {
+  const W = 120, H = 40, plot = 28;
   const min = Math.min(...closes), span = Math.max(...closes) - min || 1;
-  const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': label });
+  const x = (i) => 2 + (i / (closes.length - 1)) * (W - 4);
+  const root = small(W, H, label);
+  const starts = dates.flatMap((d, i) => (i === 0 || d.slice(0, 7) !== dates[i - 1].slice(0, 7) ? [i] : []));
+  starts.forEach((from, n) => {
+    const left = n ? x(from - 0.5) : 0, right = n + 1 < starts.length ? x(starts[n + 1] - 0.5) : W;
+    if (n) root.append(svg('line', { x1: left, x2: left, y1: 0, y2: H, class: 'grid' }));
+    const month = Number(dates[from].slice(5, 7));
+    // A part month at the edge only has room for the number.
+    root.append(svg('text', { x: (left + right) / 2, y: H - 2, 'text-anchor': 'middle' }, right - left >= 36 ? fmt.month(month) : String(month)));
+  });
   root.append(svg('polyline', {
     class: 'spark',
-    points: closes.map((c, i) => `${(2 + (i / (closes.length - 1)) * (W - 4)).toFixed(1)},${(H - 2 - ((c - min) / span) * (H - 4)).toFixed(1)}`).join(' '),
+    points: closes.map((c, i) => `${x(i).toFixed(1)},${(plot - 2 - ((c - min) / span) * (plot - 4)).toFixed(1)}`).join(' '),
   }));
+  return root;
+}
+
+// Twelve columns of typical monthly return; buy and sell months are marked under them.
+export function monthColumns(phases, window, label, describe) {
+  const slot = 14, W = slot * 12, H = 40, zero = 15;
+  const max = Math.max(...phases.map((p) => Math.abs(p.typical)), 0.01);
+  const root = small(W, H, label);
+  root.append(svg('line', { x1: 0, x2: W, y1: zero, y2: zero, class: 'grid' }));
+  phases.forEach((p, i) => {
+    const h = (Math.abs(p.typical) / max) * 13;
+    const bar = svg('rect', { x: i * slot + 2, width: slot - 4, y: p.typical >= 0 ? zero - h : zero, height: h, class: p.typical >= 0 ? 'pos' : 'neg' });
+    bar.append(svg('title', {}, describe(p)));
+    const mark = p.month === window?.buy ? 'buy' : p.month === window?.sell ? 'sell' : '';
+    root.append(bar, svg('text', { x: i * slot + slot / 2, y: H - 1, 'text-anchor': 'middle', class: mark }, String(p.month)));
+  });
   return root;
 }
