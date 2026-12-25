@@ -29,3 +29,8 @@
 - [X] T013 Extend `tests/e2e/run.mjs` to the three tabs; US uses stubbed replies; review screenshots light and dark
 - [X] T014 Sample check of crypto closes against a second source; record in `validation.md` (SC-003, SC-004)
 - [X] T015 Security review of the diff; fix findings
+
+## Phase 6: Follow-up
+
+- [X] T016 Removing is not held up by downloads and deletes history without asking (`extension/background.js`, `extension/ui/popup.js`)
+- [X] T017 Price-range alerts with system notification (`extension/lib/alerts.js`, `tests/alerts.test.js`)

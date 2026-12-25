@@ -62,15 +62,6 @@
   "cancel": {
     "message": "Cancel"
   },
-  "removeAsk": {
-    "message": "Delete the stored history too?"
-  },
-  "removeDelete": {
-    "message": "Delete it"
-  },
-  "removeKeep": {
-    "message": "Keep it"
-  },
   "unavailable": {
     "message": "Not trading"
   },
@@ -601,5 +592,44 @@
   },
   "picksHintCrypto": {
     "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period. Numbers under a month: reference price range (US dollars), not a forecast. Trend: price against its 200-day average (about 7 months); it does not affect the ranking."
+  },
+  "alert": {
+    "message": "Alert"
+  },
+  "alertFrom": {
+    "message": "From price"
+  },
+  "alertTo": {
+    "message": "To price"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "alertDelete": {
+    "message": "Delete alert"
+  },
+  "alertHit": {
+    "message": "Price is in your range"
+  },
+  "alertInside": {
+    "message": "in range now"
+  },
+  "alertWatching": {
+    "message": "watching"
+  },
+  "alertNoLive": {
+    "message": "no live price right now"
+  },
+  "errorInvalidRange": {
+    "message": "Prices must be above 0, and \"from\" no higher than \"to\"."
+  },
+  "alertHelp_vn": {
+    "message": "In thousand VND. Checked every 30 seconds in trading hours, while the browser runs. One box may be left empty."
+  },
+  "alertHelp_us": {
+    "message": "In US dollars. The free Tiingo plan limits requests: each US alert adds 90 seconds between checks. The browser must be running."
+  },
+  "alertHelp_crypto": {
+    "message": "In US dollars. Checked every 30 seconds while the browser runs. The price updates every minute."
   }
 }

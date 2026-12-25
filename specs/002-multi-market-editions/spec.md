@@ -105,7 +105,8 @@ A user follows coins such as Bitcoin and Dogecoin and sees price, chart, history
 - "Big company" means the largest listed companies by market value; the ready-made list is a starting point the user can change.
 - Crypto prices are quoted in US dollars.
 - If a free source requires a personal key, the user supplies their own, stored only on their device.
-- Delayed prices are acceptable, as in the Vietnam edition; no real-time streaming, portfolio tracking or price alerts.
+- Delayed prices are acceptable, as in the Vietnam edition; no real-time streaming or portfolio tracking.
+- Added 2026-12-25 by the user: price-range alerts on live prices (checked every 30 seconds, ignoring trades older than 10 minutes), and removing an instrument deletes its history without asking.
 - Decisions confirmed by the user on 2026-12-25: one extension with three sections; US market only for International; published for other people. This replaces the private-use-only decision of the first feature.
 - The current Vietnam sources were chosen for private use; whether their terms allow publishing is unverified and is the first planning task.
 - Legal limits on showing buy/sell timing to other people differ by country and are not yet checked.

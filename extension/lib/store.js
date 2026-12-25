@@ -1,5 +1,5 @@
 // Watchlist, quotes, settings, source status: chrome.storage.local. History: IndexedDB.
-const DEFAULTS = { watchlist: [], quotes: {}, sources: {}, history: {}, settings: { refreshMinutes: 5 } };
+const DEFAULTS = { watchlist: [], quotes: {}, sources: {}, history: {}, alerts: {}, settings: { refreshMinutes: 5 } };
 
 export async function get(key) {
   const stored = (await chrome.storage.local.get(key))[key];

@@ -95,7 +95,7 @@ export const fmt = {
 
 const ERRORS = {
   'unknown-symbol': 'errorUnknownSymbol', 'invalid-symbol': 'errorInvalidSymbol', duplicate: 'errorDuplicate',
-  full: 'errorFull', network: 'errorNetwork', 'no-key': 'errorNoKey', 'bad-key': 'errorBadKey', 'rate-limit': 'errorRateLimit', 'invalid-key': 'errorInvalidKey', 'bad-payload': 'errorBadPayload', 'storage-full': 'errorStorageFull',
+  full: 'errorFull', network: 'errorNetwork', 'no-key': 'errorNoKey', 'bad-key': 'errorBadKey', 'rate-limit': 'errorRateLimit', 'invalid-key': 'errorInvalidKey', 'invalid-range': 'errorInvalidRange', 'bad-payload': 'errorBadPayload', 'storage-full': 'errorStorageFull',
 };
 export const errorText = (kind) => t(ERRORS[kind] ?? 'errorUnknown');
 

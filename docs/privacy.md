@@ -12,6 +12,8 @@
 
 As with any web request, these services see your IP address.
 
+**Price alerts:** if you set one, the extension asks the sources above for the latest price of that symbol about every 30 seconds while the browser runs, and shows a system notification. Removing a symbol deletes its history and alert.
+
 **Delete your data:** "Erase all" in the extension, or uninstall it.
 
 **Not advice:** prices and buy/sell timing are statistics of past data for information only. No return is guaranteed.

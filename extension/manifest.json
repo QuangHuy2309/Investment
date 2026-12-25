@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "__MSG_appName__",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "default_locale": "vi",
   "permissions": [
     "storage",
-    "alarms"
+    "alarms",
+    "notifications"
   ],
   "host_permissions": [
     "https://iboard-api.ssi.com.vn/*",

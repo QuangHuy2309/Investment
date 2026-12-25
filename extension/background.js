@@ -4,6 +4,9 @@ import { MARKETS, marketOf, tickerOf, keyOf } from './lib/markets.js';
 import { findAdjustment, mergeBars } from './lib/merge.js';
 import { rank, suggest } from './lib/season.js';
 import * as store from './lib/store.js';
+import { evaluate, parseRange } from './lib/alerts.js';
+import vi from './_locales/vi/messages.json' with { type: 'json' };
+import en from './_locales/en/messages.json' with { type: 'json' };
 
 const DAY = 86400;
 const MAX_TICKERS = 50;
@@ -45,11 +48,11 @@ async function quoteFrom(source, symbol) {
   };
 }
 
-async function noteSource(id, error) {
+const noteSource = (id, error) => locked(async () => {
   const sources = await store.get('sources');
   sources[id] = { ...sources[id], ...(error ? { lastError: error.message } : { lastOk: Date.now() }) };
   await store.set('sources', sources);
-}
+});
 
 async function fetchQuote(symbol) {
   let failure;
@@ -67,22 +70,26 @@ async function fetchQuote(symbol) {
 }
 
 // Refreshes listed tickers only. A failed ticker keeps its old quote and is marked stale.
+// Prices are downloaded first; the lock is taken only to write them.
 async function refresh(symbols) {
-  const quotes = await store.get('quotes');
-  const watchlist = await store.get('watchlist');
-  let failed = 0;
-  for (const item of watchlist.filter((w) => symbols.includes(w.symbol) && w.status !== 'unavailable')) {
-    try {
-      quotes[item.symbol] = await fetchQuote(item.symbol);
-      item.status = 'active';
-    } catch {
-      item.status = 'stale';
-      failed++;
+  const wanted = (await store.get('watchlist'))
+    .filter((w) => symbols.includes(w.symbol) && w.status !== 'unavailable').map((w) => w.symbol);
+  const results = new Map();
+  for (const symbol of wanted) results.set(symbol, await fetchQuote(symbol).catch(() => null));
+  await locked(async () => {
+    const quotes = await store.get('quotes');
+    const watchlist = await store.get('watchlist');
+    // A ticker removed while downloading is no longer in the list and is left alone.
+    for (const item of watchlist) {
+      if (!results.has(item.symbol)) continue;
+      const quote = results.get(item.symbol);
+      if (quote) quotes[item.symbol] = quote;
+      item.status = quote ? 'active' : 'stale';
     }
-  }
-  await store.set('quotes', quotes);
-  await store.set('watchlist', watchlist);
-  return failed;
+    await store.set('quotes', quotes);
+    await store.set('watchlist', watchlist);
+  });
+  return [...results.values()].filter((q) => !q).length;
 }
 
 // Stores only finished days. A symbol keeps the source its history started from.
@@ -173,61 +180,97 @@ async function scheduledRefresh() {
   if (closed) updateAllHistory(); // not awaited: it takes the history queue, and locks the watchlist itself
 }
 
-const handlers = {
-  async add({ market: id, symbol }) {
-    const market = enabled(id);
-    const ticker = String(symbol).trim().toUpperCase();
-    if (!market || !market.symbol.test(ticker)) throw new SourceError('invalid-symbol');
-    const key = keyOf(market.id, ticker);
-    const watchlist = await store.get('watchlist');
-    if (watchlist.some((w) => w.symbol === key)) throw new SourceError('duplicate');
-    if (watchlist.filter((w) => marketOf(w.symbol) === market).length >= MAX_TICKERS) throw new SourceError('full');
-    const quote = await fetchQuote(key); // rejects unknown tickers: nothing is stored
-    const { exchange } = await market.sources[0].info(ticker).catch((e) => {
-      if (market.id === 'us') throw e; // rejects listings outside the US
-      return { exchange: 'unknown' };
-    });
-    const item = { symbol: key, exchange, addedAt: Date.now(), status: 'active' };
-    const quotes = await store.get('quotes');
-    await store.set('watchlist', [...watchlist, item]);
-    await store.set('quotes', { ...quotes, [key]: quote });
-    historyLocked(() => updateHistory(key)).catch(() => {}); // backfill in the background
-    return item;
-  },
+// Alerts are checked every 30 seconds (the shortest the browser allows) while any exist.
+async function syncAlerts() {
+  const alerts = await store.get('alerts');
+  if (!Object.keys(alerts).length) await chrome.alarms.clear('alerts');
+  else if (!(await chrome.alarms.get('alerts'))) await chrome.alarms.create('alerts', { periodInMinutes: 0.5 });
+  const count = Object.values(alerts).filter((a) => a.inside).length;
+  await chrome.action.setBadgeText({ text: count ? String(count) : '' });
+}
 
-  async remove({ symbol, keepHistory }) {
-    const watchlist = await store.get('watchlist');
-    const quotes = await store.get('quotes');
-    delete quotes[symbol];
-    await store.set('watchlist', watchlist.filter((w) => w.symbol !== symbol));
-    await store.set('quotes', quotes);
-    if (!keepHistory) {
-      historyLocked(async () => {
-        await store.deleteHistory(symbol);
-        const history = await store.get('history');
-        delete history[symbol];
-        await store.set('history', history);
+async function notify(symbol, alert) {
+  const { lang } = await chrome.storage.local.get('lang');
+  const language = lang ?? (chrome.i18n.getUILanguage().startsWith('vi') ? 'vi' : 'en');
+  const text = (key) => (language === 'vi' ? vi : en)[key].message;
+  const number = (n) => new Intl.NumberFormat(language, { maximumSignificantDigits: 8 }).format(n);
+  const range = alert.low === null ? `≤ ${number(alert.high)}` : alert.high === null ? `≥ ${number(alert.low)}`
+    : `${number(alert.low)} – ${number(alert.high)}`;
+  const id = `alert:${symbol}`;
+  await chrome.notifications.clear(id); // otherwise a repeat only updates silently
+  await chrome.notifications.create(id, {
+    type: 'basic', iconUrl: 'icons/icon128.png', priority: 2, requireInteraction: true,
+    title: `${tickerOf(symbol)}: ${number(alert.price)}`,
+    message: `${text('alertHit')} ${range} (${new Date(alert.priceAt).toLocaleTimeString(language)})`,
+  });
+}
+
+let checking = false;
+async function checkAlerts() {
+  if (checking) return;
+  checking = true;
+  try {
+    const alerts = Object.entries(await store.get('alerts'));
+    // The US source allows 50 requests an hour, so its alerts take turns: 90 seconds per alert.
+    const usGap = alerts.filter(([k]) => marketOf(k).id === 'us').length * 90_000;
+    for (const [symbol, before] of alerts) {
+      const market = marketOf(symbol);
+      if (!ENABLED.includes(market.id) || !market.isOpen()) continue;
+      if (market.id === 'us' && Date.now() - (before.checkedAt ?? 0) < usGap - 5000) continue;
+      const now = Math.floor(Date.now() / 1000);
+      const bar = await market.sources[0].intraday(tickerOf(symbol), now - 86400, now).then((b) => b.at(-1), () => null);
+      await locked(async () => {
+        const current = await store.get('alerts');
+        const alert = current[symbol];
+        if (!alert || alert.low !== before.low || alert.high !== before.high) return; // changed meanwhile
+        const next = bar ? evaluate(alert, bar.close, bar.time * 1000)
+          : { alert: { ...alert, checkedAt: Date.now(), live: false }, fire: false };
+        current[symbol] = next.alert;
+        await store.set('alerts', current);
+        if (next.fire) await notify(symbol, next.alert);
       });
     }
+    await syncAlerts();
+  } finally {
+    checking = false;
+  }
+}
+
+chrome.notifications.onClicked.addListener((id) => {
+  if (!id.startsWith('alert:')) return;
+  chrome.tabs.create({ url: chrome.runtime.getURL(`ui/detail.html?s=${encodeURIComponent(id.slice(6))}`) });
+  chrome.notifications.clear(id);
+});
+
+const handlers = {
+  // Removing also deletes the stored history and any alert.
+  async remove({ symbol }) {
+    const watchlist = await store.get('watchlist');
+    const quotes = await store.get('quotes');
+    const alerts = await store.get('alerts');
+    delete quotes[symbol];
+    delete alerts[symbol];
+    await store.set('watchlist', watchlist.filter((w) => w.symbol !== symbol));
+    await store.set('quotes', quotes);
+    await store.set('alerts', alerts);
+    await syncAlerts();
+    historyLocked(async () => {
+      await store.deleteHistory(symbol);
+      const history = await store.get('history');
+      delete history[symbol];
+      await store.set('history', history);
+    });
   },
 
-  async list({ market: id }) {
-    const market = enabled(id);
-    if (!market) return [];
-    const quotes = await store.get('quotes');
-    const maxAge = await refreshMs(market);
-    const due = (await listOf(market))
-      .filter((w) => !quotes[w.symbol]?.monthDates || (market.isOpen() && Date.now() - quotes[w.symbol].fetchedAt > maxAge))
-      .map((w) => w.symbol);
-    if (due.length) await refresh(due);
-    const fresh = await store.get('quotes');
-    return (await listOf(market)).map((w) => ({
-      ...w,
-      quote: fresh[w.symbol] ?? null,
-      noRecentTrade: Boolean(fresh[w.symbol]) && market.noRecentTrade(fresh[w.symbol].barDate),
-      stale: w.status !== 'active' ||
-        (market.isOpen() && Date.now() - (fresh[w.symbol]?.fetchedAt ?? 0) > 3 * maxAge),
-    }));
+  async setAlert({ symbol, low, high }) {
+    if (!(await store.get('watchlist')).some((w) => w.symbol === symbol)) throw new SourceError('unknown-symbol');
+    const range = parseRange(low, high);
+    if (range === undefined) throw new SourceError('invalid-range');
+    const alerts = await store.get('alerts');
+    if (range) alerts[symbol] = range;
+    else delete alerts[symbol];
+    await store.set('alerts', alerts);
+    await syncAlerts();
   },
 
   // The key is write-only from the pages: it is stored, used for requests, and never sent back.
@@ -245,8 +288,53 @@ const handlers = {
   },
 };
 
-// Handlers that wait on history must not hold the watchlist queue, or they would deadlock with updateHistory.
+// These wait on the network or on history, so they must not hold the watchlist queue; they lock only to write.
 const historyHandlers = {
+  async add({ market: id, symbol }) {
+    const market = enabled(id);
+    const ticker = String(symbol).trim().toUpperCase();
+    if (!market || !market.symbol.test(ticker)) throw new SourceError('invalid-symbol');
+    const key = keyOf(market.id, ticker);
+    const watchlist = await locked(() => store.get('watchlist')); // after any pending removal
+    if (watchlist.some((w) => w.symbol === key)) throw new SourceError('duplicate');
+    if (watchlist.filter((w) => marketOf(w.symbol) === market).length >= MAX_TICKERS) throw new SourceError('full');
+    const quote = await fetchQuote(key); // rejects unknown tickers: nothing is stored
+    const { exchange } = await market.sources[0].info(ticker).catch((e) => {
+      if (market.id === 'us') throw e; // rejects listings outside the US
+      return { exchange: 'unknown' };
+    });
+    const item = { symbol: key, exchange, addedAt: Date.now(), status: 'active' };
+    await locked(async () => {
+      const current = await store.get('watchlist'); // may have changed during the downloads
+      if (current.some((w) => w.symbol === key)) throw new SourceError('duplicate');
+      await store.set('watchlist', [...current, item]);
+      await store.set('quotes', { ...(await store.get('quotes')), [key]: quote });
+    });
+    historyLocked(() => updateHistory(key)).catch(() => {}); // backfill in the background
+    return item;
+  },
+
+  async list({ market: id }) {
+    const market = enabled(id);
+    if (!market) return [];
+    const quotes = await store.get('quotes');
+    const maxAge = await refreshMs(market);
+    const due = (await listOf(market))
+      .filter((w) => !quotes[w.symbol]?.monthDates || (market.isOpen() && Date.now() - quotes[w.symbol].fetchedAt > maxAge))
+      .map((w) => w.symbol);
+    if (due.length) await refresh(due);
+    const fresh = await store.get('quotes');
+    const alerts = await store.get('alerts');
+    return (await listOf(market)).map((w) => ({
+      ...w,
+      alert: alerts[w.symbol] ?? null,
+      quote: fresh[w.symbol] ?? null,
+      noRecentTrade: Boolean(fresh[w.symbol]) && market.noRecentTrade(fresh[w.symbol].barDate),
+      stale: w.status !== 'active' ||
+        (market.isOpen() && Date.now() - (fresh[w.symbol]?.fetchedAt ?? 0) > 3 * maxAge),
+    }));
+  },
+
   async history({ symbol }) {
     let error = null;
     await historyLocked(() => updateHistory(symbol)).catch((e) => { error = errorKind(e); });
@@ -279,6 +367,7 @@ const historyHandlers = {
       exportedAt: new Date().toISOString(),
       watchlist: await store.get('watchlist'),
       settings: await store.get('settings'),
+      alerts: await store.get('alerts'),
       prices: await store.allPrices(),
       events: await store.allEvents(),
     }));
@@ -286,6 +375,7 @@ const historyHandlers = {
 
   async eraseAll() {
     await historyLocked(() => locked(() => store.eraseAll()));
+    await syncAlerts();
   },
 };
 
@@ -297,7 +387,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id || (!slow && !Object.hasOwn(handlers, type))) return false;
   const run = slow ? historyHandlers[type](message) : locked(() => handlers[type](message));
   run.then(
-    (data) => sendResponse({ ok: true, data }),
+    (data) => {
+      if (type === 'setAlert') checkAlerts(); // answer at once if the price is already in range
+      sendResponse({ ok: true, data });
+    },
     (error) => sendResponse({ ok: false, error: errorKind(error) }),
   );
   return true;
@@ -310,6 +403,8 @@ async function schedule() {
 
 chrome.runtime.onInstalled.addListener(schedule);
 chrome.runtime.onStartup.addListener(schedule);
+chrome.runtime.onStartup.addListener(syncAlerts);
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === 'refresh') locked(scheduledRefresh);
+  if (alarm.name === 'refresh') scheduledRefresh();
+  if (alarm.name === 'alerts') checkAlerts();
 });

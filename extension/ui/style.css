@@ -171,3 +171,16 @@ details > summary { cursor: pointer; font-weight: 500; }
 .alert { color: var(--down); }
 .alert:empty { display: none; }
 .popup .links a { white-space: nowrap; }
+
+/* price alerts */
+.bell { display: grid; place-items: center; }
+.alertline { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.alertline.hit { background: var(--warn-bg); color: var(--text); font-weight: 600; border-radius: 4px; padding: 2px 8px; }
+.alertform { flex-wrap: wrap; align-items: end; margin-top: 8px; }
+.alertform label { flex: 1; min-width: 96px; display: grid; gap: 4px; }
+.alertform input { width: 100%; text-transform: none; }
+.alerthelp { margin: 8px 0 0; }
+.head { gap: 6px; }
+.head .chip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.change, .price { white-space: nowrap; }
+.figures { gap: 6px; }

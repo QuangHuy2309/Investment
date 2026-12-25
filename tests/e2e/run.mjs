@@ -210,12 +210,32 @@ try {
   await call('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }, workerSession);
   step('offline: stored data readable, marked stale');
 
-  await popup.run(`document.querySelector('#list li .remove').click()`);
-  assert.equal(await popup.run(`document.querySelectorAll('.confirm button').length`), 3);
-  await popup.shot('popup-remove');
-  await popup.run(`document.querySelector('.confirm button').click()`);
-  await popup.until(`document.querySelectorAll('#list li').length === 2`);
-  step('remove asks about history, then removes');
+  // Removing must not wait for downloads: make every price request take 8 seconds.
+  await call('Runtime.evaluate', { expression: `(() => {
+    globalThis.realFetch = globalThis.fetch;
+    globalThis.fetch = async (...args) => { await new Promise((r) => setTimeout(r, 8000)); return globalThis.realFetch(...args); };
+  })()` }, workerSession);
+  await popup.run(`chrome.storage.local.get('quotes').then(({ quotes }) => {
+    for (const q of Object.values(quotes)) q.fetchedAt -= 3_600_000;
+    delete quotes.VNM.monthDates;
+    return chrome.storage.local.set({ quotes });
+  })`);
+  await popup.run(`void chrome.runtime.sendMessage({ type: 'list', market: 'vn' })`);
+  await sleep(500);
+  const started = Date.now();
+  for (const symbol of ['FPT', 'SHS']) assert.equal((await send(popup, { type: 'remove', symbol })).ok, true);
+  assert.ok(Date.now() - started < 3000, `two removals took ${Date.now() - started} ms while a download was running`);
+  await call('Runtime.evaluate', { expression: 'globalThis.fetch = globalThis.realFetch' }, workerSession);
+  await sleep(10_000);
+  const left = (await send(popup, { type: 'export' })).data;
+  assert.deepEqual(left.watchlist.map((w) => w.symbol), ['VNM'], 'the late download does not bring rows back');
+  assert.deepEqual([...new Set(left.prices.map((p) => p.symbol))], ['VNM'], 'history is deleted with the ticker');
+  await popup.goto(`${base}/popup.html`);
+  await popup.until(`document.querySelectorAll('#list li').length === 1`);
+  await popup.run(`document.querySelector('#list li .remove:not(.bell)').click()`);
+  assert.equal(await popup.run(`document.querySelectorAll('#list li').length`), 0, 'row goes at once, no question');
+  step('remove several in a row, without asking, history deleted');
+  assert.equal((await send(popup, { type: 'add', market: 'vn', symbol: 'VNM' })).ok, true);
 
   const picks = await open(`${base}/detail.html#picks`, 1150, 700);
   await picks.until(`!document.getElementById('picks').hidden`);
@@ -259,6 +279,25 @@ try {
   assert.match(await popup.run(`document.getElementById('credit').textContent`), /CC BY-NC 4\.0/);
   await popup.shot('crypto');
   step('crypto tab: quick add, live prices, small prices, attribution');
+
+  // Price alerts on the live crypto price.
+  assert.equal((await send(popup, { type: 'setAlert', symbol: 'CRYPTO:BTC', low: 5, high: 4 })).error, 'invalid-range');
+  await popup.run(`document.querySelector('#list li .bell').click()`);
+  await popup.run(`(() => { const [from, to] = document.querySelectorAll('.alertform input'); from.value = '1'; to.value = '10000000'; document.querySelector('.alertform').requestSubmit(); })()`);
+  await popup.until(`!!document.querySelector('.alertline.hit')`);
+  assert.deepEqual(Object.keys(await popup.run(`chrome.notifications.getAll()`)), ['alert:CRYPTO:BTC']);
+  assert.equal(await popup.run(`chrome.action.getBadgeText({})`), '1');
+  assert.ok(await popup.run(`chrome.alarms.get('alerts').then(Boolean)`), 'checked on a timer');
+  await popup.shot('alert-hit');
+  await popup.run(`document.querySelector('#list li .bell').click()`);
+  await popup.shot('alert-form');
+  await popup.run(`chrome.notifications.clear('alert:CRYPTO:BTC')`);
+  assert.equal((await send(popup, { type: 'setAlert', symbol: 'CRYPTO:BTC', low: 1, high: 2 })).ok, true);
+  await popup.until(`chrome.storage.local.get('alerts').then(({ alerts }) => alerts['CRYPTO:BTC'].checkedAt > 0)`);
+  assert.deepEqual(Object.keys(await popup.run(`chrome.notifications.getAll()`)), [], 'out of range is silent');
+  assert.equal((await send(popup, { type: 'setAlert', symbol: 'CRYPTO:BTC', low: '', high: '' })).ok, true);
+  assert.equal(await popup.run(`chrome.alarms.get('alerts').then(Boolean)`), false, 'no alerts, no timer');
+  step('price alert: notifies in range, silent outside, timer only while needed');
 
   const coin = await open(`${base}/detail.html?s=CRYPTO:BTC`, 1000, 900);
   await coin.until(`document.querySelectorAll('#phases tr').length === 13`, 90);

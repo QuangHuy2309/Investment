@@ -16,3 +16,7 @@ Format: what happened | lesson | how to apply
 
 - Generalising one market exposed hidden unit assumptions: an absolute price tolerance (0.011) hid 20% moves in coins below 1; "22 bars = 1 month" is false for 7-day markets; unit and period names were inside translated strings. Grep for literals and units before adding a market.
 - Check data licences before designing: the existing Vietnam sources may not be published.
+
+## 2026-12-25 Slow remove
+
+- The storage lock covered network downloads, so every remove waited for them. Download outside the lock, lock only to write, and test a user action while requests are slow.

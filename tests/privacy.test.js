@@ -14,7 +14,7 @@ const read = (f) => readFileSync(join(root, f), 'utf8');
 
 test('manifest asks only for what it needs', () => {
   const manifest = JSON.parse(read('manifest.json'));
-  assert.deepEqual(manifest.permissions, ['storage', 'alarms']);
+  assert.deepEqual(manifest.permissions, ['storage', 'alarms', 'notifications']);
   assert.deepEqual(manifest.host_permissions, HOSTS.map((h) => `${h}/*`));
   assert.equal(manifest.externally_connectable, undefined);
   assert.equal(manifest.content_scripts, undefined);

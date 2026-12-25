@@ -62,15 +62,6 @@
   "cancel": {
     "message": "Hủy"
   },
-  "removeAsk": {
-    "message": "Xóa lịch sử giá đã lưu?"
-  },
-  "removeDelete": {
-    "message": "Xóa cả lịch sử"
-  },
-  "removeKeep": {
-    "message": "Giữ lại"
-  },
   "unavailable": {
     "message": "Không còn giao dịch"
   },
@@ -601,5 +592,44 @@
   },
   "picksHintCrypto": {
     "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ). Đường vàng nét đứt: giá đầu kỳ. Số dưới tháng: khoảng giá tham khảo (đô la Mỹ), không phải dự báo. Xu hướng: giá so với trung bình 200 ngày (khoảng 7 tháng), không ảnh hưởng thứ hạng."
+  },
+  "alert": {
+    "message": "Báo giá"
+  },
+  "alertFrom": {
+    "message": "Từ giá"
+  },
+  "alertTo": {
+    "message": "Đến giá"
+  },
+  "save": {
+    "message": "Lưu"
+  },
+  "alertDelete": {
+    "message": "Xóa báo giá"
+  },
+  "alertHit": {
+    "message": "Giá vào khoảng"
+  },
+  "alertInside": {
+    "message": "đang trong khoảng"
+  },
+  "alertWatching": {
+    "message": "đang theo dõi"
+  },
+  "alertNoLive": {
+    "message": "chưa có giá trực tiếp"
+  },
+  "errorInvalidRange": {
+    "message": "Giá phải lớn hơn 0 và \"từ\" không cao hơn \"đến\"."
+  },
+  "alertHelp_vn": {
+    "message": "Đơn vị nghìn đồng. Kiểm tra mỗi 30 giây trong giờ giao dịch, khi trình duyệt đang mở. Có thể để trống một ô."
+  },
+  "alertHelp_us": {
+    "message": "Đơn vị đô la Mỹ. Gói Tiingo miễn phí giới hạn lượt gọi: mỗi báo giá thêm 90 giây chờ. Trình duyệt phải đang mở."
+  },
+  "alertHelp_crypto": {
+    "message": "Đơn vị đô la Mỹ. Kiểm tra mỗi 30 giây, khi trình duyệt đang mở. Giá cập nhật mỗi phút."
   }
 }
