@@ -2,7 +2,7 @@
 
 ## Phase 1: Foundation
 
-- [ ] T001 Market definitions, key helpers, hours per market in `extension/lib/markets.js`, `extension/lib/edition.js`, with `tests/markets.test.js` (FR-001, FR-008; data-model.md Instrument key, Symbol formats)
+- [ ] T001 Market definitions, key helpers, hours per market in `extension/lib/markets.js`, `extension/lib/edition.js`, with `tests/markets.test.js` (FR-001, FR-008; data-model.md Instrument key, Symbol formats); crypto stale after 3 refresh periods, US refresh at most hourly
 - [ ] T002 Price comparison correct below 1 unit in `extension/lib/merge.js` with test (FR-007)
 - [ ] T003 [P] Coin Metrics source `extension/sources/coinmetrics.js` with fixture tests (FR-004, FR-010)
 - [ ] T004 [P] Tiingo source `extension/sources/tiingo.js` with fixture tests; key in header only (FR-003, FR-010; data-model.md `tiingoKey`)
@@ -16,7 +16,7 @@
 ## Phase 3: US2 - International (P2)
 
 - [ ] T008 [US2] Market tabs, ready-list chips, key setup card in `extension/ui/common.js`, `popup.*`, `detail.*`, `tickers.js` (FR-001, FR-003, SC-002)
-- [ ] T009 [US2] Currency label and precision per market in `extension/ui/common.js` and locales (FR-007, FR-012)
+- [ ] T009 [US2] Currency label and precision per market in `extension/ui/common.js` and locales (FR-007, FR-012); price unit and trend wording per market
 
 ## Phase 4: US3 - Crypto (P3)
 
