@@ -1,5 +1,6 @@
 import { $, t, el, button, fmt, send, errorText, translate } from './common.js';
 import { lineChart, monthBars, monthColumns, sparkline } from './charts.js';
+import { LARGEST, POPULAR } from './tickers.js';
 
 translate();
 const symbol = new URLSearchParams(location.search).get('s');
@@ -126,9 +127,6 @@ function showSeason(s) {
     })])));
 }
 
-// Largest HOSE companies by market value (listed shares x close), as of 2026-12-24.
-const LARGEST = 'VIC VHM VCB CTG TCB VPB BID VPL GAS MBB'.split(' ');
-
 function miniMonth(s) {
   const move = s.month.at(-1) / s.month[0] - 1;
   const label = t('monthMove', fmt.percent(move));
@@ -141,11 +139,13 @@ async function showPicks() {
   $('picksStatus').textContent = t('loading');
   const reply = await send({ type: 'overview' });
   if (!reply.ok) return void ($('picksStatus').textContent = errorText(reply.error));
-  $('picksStatus').textContent = reply.data.length ? '' : t('empty');
-  if (!reply.data.length) return void $('ranking').replaceChildren();
+  const hidden = new Set(await hiddenTickers());
+  const items = reply.data.filter((s) => !hidden.has(s.symbol));
+  $('picksStatus').textContent = items.length ? '' : t('noneSelected');
+  if (!items.length) return void $('ranking').replaceChildren();
   $('ranking').replaceChildren(
     tableRow(['symbol', 'col_recent', 'col_months', 'buyWindow', 'sellWindow', 'hitRate', 'col_any', 'col_edge', 'confidence', 'col_trend'].map((k) => t(k)), 'th'),
-    ...reply.data.map((s) => {
+    ...items.map((s) => {
       const link = el('a', '', s.symbol);
       link.href = `?s=${encodeURIComponent(s.symbol)}`;
       const tested = s.edge !== null;
@@ -164,18 +164,69 @@ async function showPicks() {
     }));
 }
 
-$('addTop').addEventListener('click', async () => {
-  $('addTop').disabled = true;
+const boxes = () => [...$('options').querySelectorAll('input')];
+const countSelected = () => {
+  $('picker').querySelector('summary').textContent = t('pickTitle', boxes().filter((b) => b.checked).length);
+};
+
+async function watchlist() {
+  const reply = await send({ type: 'list' });
+  return reply.ok ? reply.data.map((w) => w.symbol) : [];
+}
+
+// Unticking only hides a ticker from the comparison; it stays on the watchlist.
+const hiddenTickers = async () => (await chrome.storage.local.get('hidden')).hidden ?? [];
+
+async function fillPicker() {
+  const listed = await watchlist();
+  const hidden = new Set(await hiddenTickers());
+  $('options').replaceChildren(...[...new Set([...listed, ...POPULAR])].sort().map((code) => {
+    const box = el('input', '');
+    box.type = 'checkbox';
+    box.value = code;
+    box.checked = listed.includes(code) && !hidden.has(code);
+    return el('label', '', box, code);
+  }));
+  countSelected();
+}
+
+$('options').addEventListener('change', countSelected);
+$('selTop').addEventListener('click', () => {
+  for (const box of boxes()) box.checked = LARGEST.includes(box.value);
+  countSelected();
+});
+$('selNone').addEventListener('click', () => {
+  for (const box of boxes()) box.checked = false;
+  countSelected();
+});
+document.addEventListener('click', (event) => { if (!$('picker').contains(event.target)) $('picker').open = false; });
+$('picker').addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  $('picker').open = false;
+  $('picker').querySelector('summary').focus();
+});
+
+$('apply').addEventListener('click', async () => {
+  $('apply').disabled = true;
+  const listed = await watchlist();
+  const typed = $('other').value.trim().toUpperCase();
+  const selected = new Set(boxes().filter((b) => b.checked).map((b) => b.value));
+  if (typed) selected.add(typed);
+  const missing = [...selected].filter((code) => !listed.includes(code));
   const failed = [];
-  for (const [i, ticker] of LARGEST.entries()) {
-    $('picksStatus').textContent = t('adding', i + 1, LARGEST.length);
-    const reply = await send({ type: 'add', symbol: ticker });
-    if (!reply.ok && reply.error !== 'duplicate') failed.push(`${ticker}: ${errorText(reply.error)}`);
+  $('picker').open = false;
+  for (const [i, code] of missing.entries()) {
+    $('picksStatus').textContent = t('adding', i + 1, missing.length);
+    const reply = await send({ type: 'add', symbol: code });
+    if (!reply.ok && reply.error !== 'duplicate') failed.push(`${code}: ${errorText(reply.error)}`);
   }
+  await chrome.storage.local.set({ hidden: (await watchlist()).filter((code) => !selected.has(code)) });
+  $('other').value = '';
   await header();
+  await fillPicker();
   await showPicks();
   if (failed.length) $('picksStatus').textContent = failed.join(' · ');
-  $('addTop').disabled = false;
+  $('apply').disabled = false;
 });
 
 async function showStock(item) {
@@ -225,4 +276,7 @@ $('eraseYes').addEventListener('click', async () => {
 const item = await header();
 if (location.hash === '#data') $('data').scrollIntoView();
 else if (item) await showStock(item);
-else await showPicks();
+else {
+  await fillPicker();
+  await showPicks();
+}

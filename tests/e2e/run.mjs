@@ -197,17 +197,25 @@ try {
 
   const picks = await open(`${base}/detail.html#picks`, 1150, 700);
   await picks.until(`!document.getElementById('picks').hidden`);
-  await picks.run(`document.getElementById('addTop').click()`);
-  await picks.until(`!document.getElementById('addTop').disabled`, 240);
+  await picks.until(`document.querySelectorAll('#options input').length > 30`);
+  await picks.run(`document.querySelector('#picker summary').click()`);
+  await picks.shot('picker');
+  await picks.run(`document.getElementById('selTop').click(); document.getElementById('apply').click()`);
+  await picks.until(`!document.getElementById('apply').disabled`, 240);
   const table = await picks.run(`[...document.querySelectorAll('#ranking tr')].map((r) => [...r.cells].map((c) => c.textContent).join(' | '))`);
-  assert.ok(table.length >= 11, 'every watchlist ticker is ranked');
+  assert.equal(table.length, 11, 'only the ticked tickers are ranked');
   console.log(table.map((r) => `     ${r}`).join('\n'));
   assert.ok(await picks.run(`document.querySelectorAll('#ranking polyline').length`) >= 10, 'price chart per row');
   assert.ok(await picks.run(`document.querySelectorAll('#ranking rect').length`) >= 120, 'month columns per row');
   assert.equal(await picks.run(`document.documentElement.scrollWidth > innerWidth`), false, 'no page overflow');
   assert.ok(await picks.run(`(() => { const box = document.getElementById('ranking').parentElement; return box.scrollWidth <= box.clientWidth; })()`), 'ranking table fits');
   await picks.shot('picks');
-  step('add the 10 largest and rank suggestions');
+  step('pick the 10 largest and rank suggestions');
+
+  await picks.run(`document.querySelector('#options input[value=VIC]').click(); document.getElementById('apply').click()`);
+  await picks.until(`!document.getElementById('apply').disabled && document.querySelectorAll('#ranking tr').length === 10`, 90);
+  assert.ok((await send(picks, { type: 'list' })).data.some((w) => w.symbol === 'VIC'), 'unticked ticker stays on the watchlist');
+  step('unticking hides a ticker without removing it');
 
   const settings = await open(`${base}/detail.html#data`, 1000, 500);
   await settings.until(`!!document.getElementById('erase')`);

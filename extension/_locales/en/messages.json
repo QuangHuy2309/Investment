@@ -412,11 +412,8 @@
   "picksTitle": {
     "message": "Suggestions across your watchlist"
   },
-  "addTop": {
-    "message": "Add the 10 largest HOSE companies"
-  },
   "picksHint": {
-    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red)."
+    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period."
   },
   "col_any": {
     "message": "Any month"
@@ -457,5 +454,28 @@
   },
   "col_months": {
     "message": "Typical month by month"
+  },
+  "pickTitle": {
+    "message": "Tickers ($p1$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "selTop": {
+    "message": "10 largest"
+  },
+  "selNone": {
+    "message": "Clear"
+  },
+  "otherCode": {
+    "message": "Other code"
+  },
+  "compare": {
+    "message": "Compare"
+  },
+  "noneSelected": {
+    "message": "No tickers selected. Open \"Tickers\" to pick some."
   }
 }

@@ -1,7 +1,9 @@
 import { $, t, el, button, fmt, send, errorText, translate } from './common.js';
 import { sparkline } from './charts.js';
+import { POPULAR } from './tickers.js';
 
 translate();
+$('tickerList').append(...[...POPULAR].sort().map((code) => new Option('', code)));
 $('symbol').placeholder = t('symbolHint');
 
 const showError = (reply) => { $('error').textContent = reply.ok ? '' : errorText(reply.error); };

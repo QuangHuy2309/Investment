@@ -8,6 +8,7 @@
 <body class="detail">
   <main>
     <header>
+      <img src="../icons/icon48.png" alt="" width="32" height="32">
       <h1 id="title"></h1>
       <span id="exchange" class="chip"></span>
       <nav id="tickers" aria-label="tickers"></nav>
@@ -17,7 +18,21 @@
     <section class="card" id="picks" hidden>
       <div class="cardhead">
         <h2 data-i18n="picksTitle"></h2>
-        <button type="button" id="addTop" data-i18n="addTop"></button>
+        <details id="picker" class="picker">
+          <summary></summary>
+          <div class="menu">
+            <div class="actions">
+              <button type="button" id="selTop" data-i18n="selTop"></button>
+              <button type="button" id="selNone" data-i18n="selNone"></button>
+            </div>
+            <div id="options" class="options"></div>
+            <label class="muted" for="other" data-i18n="otherCode"></label>
+            <div class="actions">
+              <input id="other" maxlength="3" autocomplete="off" spellcheck="false">
+              <button type="button" id="apply" class="primary" data-i18n="compare"></button>
+            </div>
+          </div>
+        </details>
       </div>
       <p class="muted" data-i18n="picksHint"></p>
       <p id="picksStatus" role="status"></p>

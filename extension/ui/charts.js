@@ -116,6 +116,8 @@ export function sparkline(closes, dates, label) {
     // A part month at the edge only has room for the number.
     root.append(svg('text', { x: (left + right) / 2, y: H - 2, 'text-anchor': 'middle' }, right - left >= 36 ? fmt.month(month) : String(month)));
   });
+  const reference = plot - 2 - ((closes[0] - min) / span) * (plot - 4);
+  root.append(svg('line', { x1: 0, x2: W, y1: reference, y2: reference, class: 'ref' }));
   root.append(svg('polyline', {
     class: 'spark',
     points: closes.map((c, i) => `${x(i).toFixed(1)},${(plot - 2 - ((c - min) / span) * (plot - 4)).toFixed(1)}`).join(' '),

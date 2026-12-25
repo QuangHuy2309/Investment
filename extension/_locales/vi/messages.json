@@ -412,11 +412,8 @@
   "picksTitle": {
     "message": "So sánh gợi ý trong danh sách"
   },
-  "addTop": {
-    "message": "Thêm 10 mã vốn hóa lớn nhất HOSE"
-  },
   "picksHint": {
-    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ)."
+    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ). Đường vàng nét đứt: giá đầu kỳ."
   },
   "col_any": {
     "message": "Mua tháng bất kỳ"
@@ -457,5 +454,28 @@
   },
   "col_months": {
     "message": "Lãi/lỗ điển hình theo tháng"
+  },
+  "pickTitle": {
+    "message": "Chọn mã ($p1$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "selTop": {
+    "message": "10 mã lớn nhất"
+  },
+  "selNone": {
+    "message": "Bỏ chọn hết"
+  },
+  "otherCode": {
+    "message": "Mã khác"
+  },
+  "compare": {
+    "message": "So sánh"
+  },
+  "noneSelected": {
+    "message": "Chưa chọn mã nào. Mở \"Chọn mã\" để chọn."
   }
 }
