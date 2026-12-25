@@ -36,3 +36,5 @@ An existing row is never changed silently (see AdjustmentEvent).
 
 ## Settings (`storage.local.settings`)
 `refreshMinutes (default 5, min 1)`. Language follows the browser.
+
+Quote.month: last ~22 daily closes ending at the current price, for the popup mini chart.

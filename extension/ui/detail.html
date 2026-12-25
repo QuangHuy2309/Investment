@@ -14,6 +14,17 @@
     </header>
     <p id="error" role="alert"></p>
 
+    <section class="card" id="picks" hidden>
+      <div class="cardhead">
+        <h2 data-i18n="picksTitle"></h2>
+        <button type="button" id="addTop" data-i18n="addTop"></button>
+      </div>
+      <p class="muted" data-i18n="picksHint"></p>
+      <p id="picksStatus" role="status"></p>
+      <div class="scroll"><table id="ranking"></table></div>
+      <p class="notice" data-i18n="adviceFull"></p>
+    </section>
+
     <div id="stock" hidden>
       <p id="quality" class="muted" data-i18n="loading"></p>
       <ul id="warnings"></ul>

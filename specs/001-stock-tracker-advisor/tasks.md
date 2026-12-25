@@ -81,3 +81,9 @@ Setup → Foundational → US1 → US2 → US3. US4 needs only US1 (export of hi
 ## Implementation strategy
 
 MVP = Phases 1-3 (T001-T015): load unpacked and check US1. Then US2, US4, US3, each validated before the next.
+
+## Phase 8: Ranked suggestions (SC-010, requested 2026-12-25)
+
+- [X] T031 [US3] `rank` in `extension/lib/season.js` with test, `overview` message in `extension/background.js`
+- [X] T032 [US3] Ranking table and "add 10 largest HOSE" button in `extension/ui/detail.html`/`detail.js`, popup link, locales. Only watchlist tickers are requested; the list of 10 is fixed (as of 2026-12-24)
+- [X] T033 [US1] One-month mini chart per popup row (`Quote.month`, no extra requests)

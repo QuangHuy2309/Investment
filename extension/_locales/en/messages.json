@@ -405,5 +405,51 @@
         "content": "$2"
       }
     }
+  },
+  "picksLink": {
+    "message": "Suggestions"
+  },
+  "picksTitle": {
+    "message": "Suggestions across your watchlist"
+  },
+  "addTop": {
+    "message": "Add the 10 largest HOSE companies"
+  },
+  "picksHint": {
+    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck."
+  },
+  "col_any": {
+    "message": "Any month"
+  },
+  "col_edge": {
+    "message": "Edge"
+  },
+  "noClearPhase": {
+    "message": "No clear phase"
+  },
+  "short_above": {
+    "message": "Above 200-day"
+  },
+  "short_below": {
+    "message": "Below 200-day"
+  },
+  "adding": {
+    "message": "Adding $p1$/$p2$…",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "monthMove": {
+    "message": "1 month $p1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

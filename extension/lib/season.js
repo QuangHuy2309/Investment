@@ -105,3 +105,10 @@ export function suggest(rows, today) {
     months: returns.length,
   };
 }
+
+// Compare tickers by how much the back-test beat buying in any month. No window or back-test: listed last.
+export function rank(items) {
+  return items
+    .map((s) => ({ ...s, edge: s.window && s.backtest ? s.backtest.hitRate - s.backtest.baseline : null }))
+    .sort((a, b) => (b.edge ?? -Infinity) - (a.edge ?? -Infinity));
+}

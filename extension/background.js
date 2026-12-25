@@ -3,7 +3,7 @@ import * as dnse from './sources/dnse.js';
 import { SourceError, isSymbol } from './sources/common.js';
 import { isMarketOpen, lastCompleteDate, noRecentTrade } from './lib/market-hours.js';
 import { findAdjustment, mergeBars } from './lib/merge.js';
-import { suggest } from './lib/season.js';
+import { rank, suggest } from './lib/season.js';
 import * as store from './lib/store.js';
 
 const DAY = 86400;
@@ -36,6 +36,8 @@ async function quoteFrom(source, symbol) {
     barDate: last.date,
     fetchedAt: Date.now(),
     source: source.id,
+    // About one month of closes for the popup's mini chart.
+    month: [...days.filter((d) => d.date < last.date).slice(-21), last].map((d) => d.close),
   };
 }
 
@@ -185,7 +187,7 @@ const handlers = {
     const quotes = await store.get('quotes');
     const maxAge = refreshMinutes * 60_000;
     const due = (await store.get('watchlist'))
-      .filter((w) => !quotes[w.symbol] || (isMarketOpen() && Date.now() - quotes[w.symbol].fetchedAt > maxAge))
+      .filter((w) => !quotes[w.symbol]?.month || (isMarketOpen() && Date.now() - quotes[w.symbol].fetchedAt > maxAge))
       .map((w) => w.symbol);
     if (due.length) await refresh(due);
     const fresh = await store.get('quotes');
@@ -213,6 +215,16 @@ const historyHandlers = {
     const rows = await store.getPrices(String(symbol));
     if (!rows.length) return { refusal: 'short-history', months: 0, needed: 12 };
     return suggest(rows, lastCompleteDate());
+  },
+
+  // Suggestions for every ticker on the watchlist, strongest evidence first.
+  async overview() {
+    const items = [];
+    for (const { symbol } of await store.get('watchlist')) {
+      await historyLocked(() => updateHistory(symbol)).catch(() => {}); // stored history is still usable
+      items.push({ symbol, ...(await historyHandlers.suggest({ symbol })) });
+    }
+    return rank(items);
   },
 
   async export() {

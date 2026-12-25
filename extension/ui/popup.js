@@ -1,4 +1,5 @@
 import { $, t, el, button, fmt, send, errorText, translate } from './common.js';
+import { sparkline } from './charts.js';
 
 translate();
 $('symbol').placeholder = t('symbolHint');
@@ -47,9 +48,16 @@ function row({ symbol, exchange, quote, stale, status, noRecentTrade }) {
   const meta = quote
     ? `${t('delayed')} · ${quote.barTime ? fmt.time(quote.barTime) : fmt.date(quote.barDate)} · ${quote.source.toUpperCase()}`
     : t('noPrice');
+  let mini = null;
+  if (quote?.month?.length > 1) {
+    const move = quote.month.at(-1) / quote.month[0] - 1;
+    const label = t('monthMove', fmt.percent(move));
+    const trend = move > 0 ? 'up' : move < 0 ? 'down' : 'flat';
+    mini = el('div', `mini ${trend}`, sparkline(quote.month, `${symbol}: ${label}`), el('span', '', label));
+  }
   const metaLine = el('div', 'muted', meta);
   if (quote) metaLine.title = `${t('fetchedAt')} ${fmt.time(quote.fetchedAt)}`;
-  li.append(head, flags, metaLine);
+  li.append(...[head, mini, flags, metaLine].filter(Boolean));
   return li;
 }
 

@@ -108,6 +108,7 @@ try {
   await popup.until(`document.querySelectorAll('#list li').length === 3`);
   const rows = await popup.run(`[...document.querySelectorAll('#list li')].map((li) => li.innerText)`);
   assert.ok(rows.every((r) => /\d/.test(r) && /SSI|DNSE/.test(r)), 'every row has a price and a source');
+  assert.equal(await popup.run(`document.querySelectorAll('#list .mini polyline').length`), 3, 'mini chart per row');
   await popup.shot('popup');
   step('popup shows price, change and source');
 
@@ -116,7 +117,7 @@ try {
   const info = await page.run(`({ quality: document.getElementById('quality').textContent,
     path: document.querySelector('#chart path.line')?.getAttribute('d').length,
     stats: document.querySelectorAll('#suggestion .stat').length,
-    notice: document.querySelector('.notice').offsetHeight,
+    notice: document.querySelector('#stock .notice').offsetHeight,
     years: document.querySelectorAll('#years tr').length,
     overflow: document.documentElement.scrollWidth > innerWidth })`);
   assert.ok(info.path > 1000, 'price line drawn');
@@ -193,6 +194,16 @@ try {
   await popup.run(`document.querySelector('.confirm button').click()`);
   await popup.until(`document.querySelectorAll('#list li').length === 2`);
   step('remove asks about history, then removes');
+
+  const picks = await open(`${base}/detail.html#picks`, 1000, 700);
+  await picks.until(`!document.getElementById('picks').hidden`);
+  await picks.run(`document.getElementById('addTop').click()`);
+  await picks.until(`!document.getElementById('addTop').disabled`, 240);
+  const table = await picks.run(`[...document.querySelectorAll('#ranking tr')].map((r) => [...r.cells].map((c) => c.textContent).join(' | '))`);
+  assert.ok(table.length >= 11, 'every watchlist ticker is ranked');
+  console.log(table.map((r) => `     ${r}`).join('\n'));
+  await picks.shot('picks');
+  step('add the 10 largest and rank suggestions');
 
   const settings = await open(`${base}/detail.html#data`, 1000, 500);
   await settings.until(`!!document.getElementById('erase')`);

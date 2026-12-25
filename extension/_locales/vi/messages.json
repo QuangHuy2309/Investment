@@ -405,5 +405,51 @@
         "content": "$2"
       }
     }
+  },
+  "picksLink": {
+    "message": "Gợi ý"
+  },
+  "picksTitle": {
+    "message": "So sánh gợi ý trong danh sách"
+  },
+  "addTop": {
+    "message": "Thêm 10 mã vốn hóa lớn nhất HOSE"
+  },
+  "picksHint": {
+    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn."
+  },
+  "col_any": {
+    "message": "Mua tháng bất kỳ"
+  },
+  "col_edge": {
+    "message": "Lợi thế"
+  },
+  "noClearPhase": {
+    "message": "Không có giai đoạn rõ"
+  },
+  "short_above": {
+    "message": "Trên TB 200"
+  },
+  "short_below": {
+    "message": "Dưới TB 200"
+  },
+  "adding": {
+    "message": "Đang thêm $p1$/$p2$…",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "monthMove": {
+    "message": "1 tháng $p1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

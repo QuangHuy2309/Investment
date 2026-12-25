@@ -96,3 +96,15 @@ export function monthBars(host, phases, label, describe) {
     root.append(bar, hit, svg('text', { x: x + w / 2, y: H - 6, 'text-anchor': 'middle' }, slot < 44 ? String(p.month) : fmt.month(p.month)));
   });
 }
+
+// A bare line for list rows. The text beside it carries the numbers.
+export function sparkline(closes, label) {
+  const W = 96, H = 28;
+  const min = Math.min(...closes), span = Math.max(...closes) - min || 1;
+  const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': label });
+  root.append(svg('polyline', {
+    class: 'spark',
+    points: closes.map((c, i) => `${(2 + (i / (closes.length - 1)) * (W - 4)).toFixed(1)},${(H - 2 - ((c - min) / span) * (H - 4)).toFixed(1)}`).join(' '),
+  }));
+  return root;
+}

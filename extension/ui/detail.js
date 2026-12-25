@@ -20,7 +20,7 @@ async function header() {
     return link;
   }));
   const item = items.find((w) => w.symbol === symbol);
-  $('title').textContent = item ? symbol : t('dataTitle');
+  $('title').textContent = item ? symbol : t('appName');
   $('exchange').textContent = item && item.exchange !== 'unknown' ? item.exchange : '';
   document.title = `${item ? `${symbol} · ` : ''}${t('appName')}`;
   return item;
@@ -126,6 +126,49 @@ function showSeason(s) {
     })])));
 }
 
+// Largest HOSE companies by market value (listed shares x close), as of 2026-12-24.
+const LARGEST = 'VIC VHM VCB CTG TCB VPB BID VPL GAS MBB'.split(' ');
+
+async function showPicks() {
+  $('picks').hidden = false;
+  $('picksStatus').textContent = t('loading');
+  const reply = await send({ type: 'overview' });
+  if (!reply.ok) return void ($('picksStatus').textContent = errorText(reply.error));
+  $('picksStatus').textContent = reply.data.length ? '' : t('empty');
+  if (!reply.data.length) return void $('ranking').replaceChildren();
+  $('ranking').replaceChildren(
+    tableRow(['symbol', 'buyWindow', 'sellWindow', 'hitRate', 'col_any', 'col_edge', 'confidence', 'col_trend'].map((k) => t(k)), 'th'),
+    ...reply.data.map((s) => {
+      const link = el('a', '', s.symbol);
+      link.href = `?s=${encodeURIComponent(s.symbol)}`;
+      const tested = s.edge !== null;
+      return tableRow([
+        el('td', '', link),
+        s.window ? fmt.month(s.window.buy) : '–',
+        s.window ? fmt.month(s.window.sell) : '–',
+        tested ? t('hitRateValue', fmt.share(s.backtest.hitRate), s.backtest.tests) : t(s.refusal || s.window ? 'notEnough' : 'noClearPhase'),
+        tested ? fmt.share(s.backtest.baseline) : '–',
+        tested ? el('td', s.edge > 0 ? 'up' : 'down', fmt.percent(s.edge)) : '–',
+        s.confidence ? t(`conf_${s.confidence}`) : '–',
+        s.trend ? t(`short_${s.trend}`) : '–',
+      ]);
+    }));
+}
+
+$('addTop').addEventListener('click', async () => {
+  $('addTop').disabled = true;
+  const failed = [];
+  for (const [i, ticker] of LARGEST.entries()) {
+    $('picksStatus').textContent = t('adding', i + 1, LARGEST.length);
+    const reply = await send({ type: 'add', symbol: ticker });
+    if (!reply.ok && reply.error !== 'duplicate') failed.push(`${ticker}: ${errorText(reply.error)}`);
+  }
+  await header();
+  await showPicks();
+  if (failed.length) $('picksStatus').textContent = failed.join(' · ');
+  $('addTop').disabled = false;
+});
+
 async function showStock(item) {
   $('stock').hidden = false;
   const history = await send({ type: 'history', symbol });
@@ -165,6 +208,7 @@ $('eraseYes').addEventListener('click', async () => {
   $('dataStatus').textContent = reply.ok ? t('erased') : errorText(reply.error);
   if (reply.ok) {
     $('stock').hidden = true;
+    $('picks').hidden = true;
     await header();
   }
 });
@@ -172,3 +216,4 @@ $('eraseYes').addEventListener('click', async () => {
 const item = await header();
 if (location.hash === '#data') $('data').scrollIntoView();
 else if (item) await showStock(item);
+else await showPicks();

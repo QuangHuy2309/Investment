@@ -125,6 +125,7 @@ The user can trust that watchlist, history and settings never leave their device
 
 ### Measurable Outcomes
 
+- **SC-010**: The user can add the 10 largest HOSE companies in one action and see suggestions for all watchlist tickers ranked by back-test edge over buying in any month, with the advice notice.
 - **SC-001**: A user can add a ticker and see its latest price with source and update time in under 10 seconds on a normal connection.
 - **SC-002**: For 100% of watchlist tickers, at least 12 months of daily history is available, or the shortfall is explicitly shown to the user.
 - **SC-003**: In an audit of 20 tickers, stored closing prices match the exchange's closes for at least 99.9% of sampled trading days on or after each ticker's last ex-rights date. Earlier days are excluded because stored history is adjusted for dividends and splits and the exchange shows prices as traded. The ex-rights date comes from the exchange's own data, not from the stored prices.

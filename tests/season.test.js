@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { monthlyReturns, phases, windows, suggest } from '../extension/lib/season.js';
+import { monthlyReturns, phases, windows, suggest, rank } from '../extension/lib/season.js';
 
 // One bar per month (the 28th). `step(month, year)` is that month's return.
 function series(fromYear, months, step) {
@@ -50,6 +50,12 @@ test('buy before the longest up run, sell at its end, wrapping the year', () => 
   assert.deepEqual(windows(make([11, 12, 1])), { buy: 10, sell: 1, months: [11, 12, 1] });
   assert.equal(windows(make([])), null);
   assert.equal(windows(make([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])), null);
+});
+
+test('rank puts the biggest edge over buying any month first, unscored last', () => {
+  const item = (symbol, hitRate, baseline) => ({ symbol, window: { buy: 1, sell: 3 }, backtest: { hitRate, baseline, tests: 5 } });
+  const ranked = rank([{ symbol: 'NEW', refusal: 'short-history' }, item('LOW', 0.6, 0.7), item('TOP', 0.8, 0.5)]);
+  assert.deepEqual(ranked.map((r) => [r.symbol, r.edge === null ? null : Math.round(r.edge * 100)]), [['TOP', 30], ['LOW', -10], ['NEW', null]]);
 });
 
 test('refuses under 12 months, year view under 3 years', () => {

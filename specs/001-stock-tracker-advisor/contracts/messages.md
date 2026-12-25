@@ -13,3 +13,5 @@
 | `eraseAll` | - | - |
 
 UI rules: every price shows source and time; every suggestion shows the not-financial-advice notice; fetched strings are written with `textContent` only.
+
+`overview` → every watchlist ticker's suggestion plus `edge` (back-test hit rate minus baseline, or null), sorted descending.
