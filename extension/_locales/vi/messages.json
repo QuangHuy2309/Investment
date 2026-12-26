@@ -702,8 +702,5 @@
   },
   "holdHelp_fx": {
     "message": "Giá theo đồng cho một đơn vị; vàng, bạc tính theo lượng."
-  },
-  "testNotify": {
-    "message": "Gửi thử thông báo"
   }
 }

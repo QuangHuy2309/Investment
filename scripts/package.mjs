@@ -17,8 +17,7 @@ export function build(source, target) {
   const edit = (file, change) => writeFileSync(new URL(file, target), change(readFileSync(new URL(file, target), 'utf8')));
   const ids = Object.keys(PUBLIC);
   const hosts = Object.values(PUBLIC).flatMap((m) => m.hosts);
-  edit('lib/edition.js', (text) => text.replace(/ENABLED = \[.*\]/, `ENABLED = ${JSON.stringify(ids).replaceAll('"', "'")}`)
-    .replace('TEST_NOTIFY = true', 'TEST_NOTIFY = false'));
+  edit('lib/edition.js', (text) => text.replace(/ENABLED = \[.*\]/, `ENABLED = ${JSON.stringify(ids).replaceAll('"', "'")}`));
   edit('manifest.json', (text) => {
     const manifest = JSON.parse(text);
     manifest.host_permissions = hosts.map((h) => `${h}/*`);

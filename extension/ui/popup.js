@@ -3,16 +3,11 @@ import { keyCard } from './key.js';
 import { sparkline } from './charts.js';
 import { NAMES, POPULAR, LARGEST } from './tickers.js';
 import { MARKETS, tickerOf } from '../lib/markets.js';
-import { TEST_NOTIFY } from '../lib/edition.js';
 import { gain } from '../lib/holdings.js';
 
 translate();
 const currency = new Intl.DisplayNames(locale, { type: 'currency' });
 NAMES.fx = Object.fromEntries(POPULAR.fx.map((code) => [code, currency.of(code)]));
-if (TEST_NOTIFY) {
-  $('testNotify').hidden = false;
-  $('testNotify').addEventListener('click', async () => showError(await send({ type: 'testNotify' })));
-}
 let market = await currentMarket();
 
 function setup() {
