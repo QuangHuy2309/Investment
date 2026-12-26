@@ -25,6 +25,20 @@ export function build(source, target) {
       manifest.content_security_policy.extension_pages.replace(/connect-src .*/, `connect-src ${hosts.join(' ')}`);
     return JSON.stringify(manifest, null, 2);
   });
+  // No stocks and no SJC gold ship in the public build, so its texts must not promise them.
+  const texts = {
+    en: { appName: 'Coin & Currency Watchlist', symbolHint_fx: 'e.g. USD, XAU (gold)',
+      adviceFx: 'Reference prices in {unit}, updated daily. XAU, XAG: world price per lượng (37.5 g).' },
+    vi: { appName: 'Theo dõi coin & ngoại tệ', symbolHint_fx: 'VD: USD, XAU (vàng)',
+      adviceFx: 'Giá tham khảo theo {unit}, cập nhật mỗi ngày. XAU, XAG: giá thế giới theo lượng.' },
+  };
+  for (const [lang, changed] of Object.entries(texts)) {
+    edit(`_locales/${lang}/messages.json`, (text) => {
+      const messages = JSON.parse(text);
+      for (const [key, message] of Object.entries(changed)) messages[key].message = message;
+      return JSON.stringify(messages, null, 2);
+    });
+  }
   // Coin data is licensed for non-commercial use only, so the public build asks for no donations.
   for (const page of ['ui/popup.html', 'ui/detail.html']) edit(page, (text) => text.replace(/\s*<details class="coffee">[\s\S]*?<\/details>/, ''));
   rmSync(new URL('ui/coffee-qr.png', target));

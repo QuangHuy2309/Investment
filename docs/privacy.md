@@ -1,4 +1,4 @@
-# Privacy statement: Stock & Coin Watchlist
+# Privacy statement: Coin & Currency Watchlist (private build: Stock & Coin Watchlist)
 
 **Stored on your device only:** your watchlists, holdings, price history, settings, chosen language and, if you add one, your Tiingo key. Nothing is sent to the author. There is no account, no analytics and no advertising.
 
