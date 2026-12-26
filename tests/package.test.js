@@ -13,8 +13,9 @@ test('public build holds only permitted markets, hosts and addresses', async () 
     const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
     assert.deepEqual(manifest.host_permissions, ['https://community-api.coinmetrics.io/*', 'https://cdn.jsdelivr.net/*']);
     assert.match(manifest.content_security_policy.extension_pages, /connect-src https:\/\/community-api\.coinmetrics\.io https:\/\/cdn\.jsdelivr\.net$/);
-    const { ENABLED } = await import(pathToFileURL(join(dir, 'lib', 'edition.js')));
+    const { ENABLED, TEST_NOTIFY } = await import(pathToFileURL(join(dir, 'lib', 'edition.js')));
     assert.deepEqual(ENABLED, ['crypto', 'fx']);
+    assert.equal(TEST_NOTIFY, false);
     const files = readdirSync(dir, { recursive: true });
     assert.ok(!files.some((f) => f.includes('coffee-qr')));
     for (const page of ['popup.html', 'detail.html']) assert.doesNotMatch(readFileSync(join(dir, 'ui', page), 'utf8'), /coffee/, page);

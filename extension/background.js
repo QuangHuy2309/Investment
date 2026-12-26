@@ -1,5 +1,5 @@
 import { SourceError } from './sources/common.js';
-import { ENABLED } from './lib/edition.js';
+import { ENABLED, TEST_NOTIFY } from './lib/edition.js';
 import { MARKETS, marketOf, tickerOf, keyOf } from './lib/markets.js';
 import { findAdjustment, mergeBars } from './lib/merge.js';
 import { rank, suggest } from './lib/season.js';
@@ -255,6 +255,11 @@ chrome.notifications.onClicked.addListener((id) => {
 });
 
 const handlers = {
+  async testNotify() {
+    if (!TEST_NOTIFY) throw new SourceError('unknown-symbol');
+    await notify('TEST', { low: 1, high: null, price: 1, priceAt: Date.now() });
+  },
+
   // Removing also deletes the stored history, any alert and any holding.
   async remove({ symbol }) {
     const watchlist = await store.get('watchlist');

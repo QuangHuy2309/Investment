@@ -402,7 +402,10 @@ try {
   assert.ok(rates[0].quote.price > 10_000 && rates[1].quote.price > 50_000_000 && rates[2].quote.price < 100, JSON.stringify(rates.map((r) => r.quote.price)));
   assert.ok(rates.every((r) => !r.stale && !r.noRecentTrade));
   await popup.shot('fx');
-  step('currencies and gold in VND');
+  await popup.run(`document.getElementById('testNotify').click()`);
+  await popup.until(`chrome.notifications.getAll().then((all) => 'alert:TEST' in all)`);
+  await popup.run(`chrome.notifications.clear('alert:TEST')`);
+  step('currencies and gold in VND; test notification');
 
   const settings = await open(`${base}/detail.html#data`, 1000, 500);
   await settings.until(`!!document.getElementById('erase')`);
@@ -422,6 +425,7 @@ try {
   const pub = await open(`chrome-extension://${shipped.id}/ui/popup.html`, 404, 600);
   await pub.until(`document.querySelectorAll('#ready button').length === 8`);
   assert.equal(await pub.run(`document.querySelectorAll('#markets button').length`), 2, 'coins and currencies only');
+  assert.equal(await pub.run(`document.getElementById('testNotify').hidden`), true, 'no test button when shipped');
   assert.equal((await send(pub, { type: 'add', market: 'vn', symbol: 'FPT' })).error, 'invalid-symbol');
   assert.equal((await send(pub, { type: 'add', market: 'us', symbol: 'AAPL' })).error, 'invalid-symbol');
   assert.equal((await send(pub, { type: 'add', market: 'crypto', symbol: 'BTC' })).ok, true);

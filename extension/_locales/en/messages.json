@@ -702,5 +702,8 @@
   },
   "holdHelp_fx": {
     "message": "Price in VND for one unit; gold and silver per lượng."
+  },
+  "testNotify": {
+    "message": "Send a test notification"
   }
 }
