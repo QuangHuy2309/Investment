@@ -1,4 +1,7 @@
 {
+  "appDesc": {
+    "message": "Theo dõi giá và đặt cảnh báo. Dữ liệu chỉ lưu trên máy bạn. Chỉ để tham khảo, không phải lời khuyên đầu tư."
+  },
   "appName": {
     "message": "Theo dõi cổ phiếu & coin"
   },

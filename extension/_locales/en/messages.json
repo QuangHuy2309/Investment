@@ -1,4 +1,7 @@
 {
+  "appDesc": {
+    "message": "Watch prices and set alerts. Data stays on your device. For information only, not financial advice."
+  },
   "appName": {
     "message": "Stock & Coin Watchlist"
   },

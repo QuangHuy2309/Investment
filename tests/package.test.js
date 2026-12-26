@@ -16,6 +16,10 @@ test('public build holds only permitted markets, hosts and addresses', async () 
     const { ENABLED } = await import(pathToFileURL(join(dir, 'lib', 'edition.js')));
     assert.deepEqual(ENABLED, ['crypto', 'fx']);
     const files = readdirSync(dir, { recursive: true });
+    const english = JSON.parse(readFileSync(join(dir, '_locales', 'en', 'messages.json'), 'utf8'));
+    assert.doesNotMatch(english.appName.message, /stock/i);
+    for (const key of ['adviceFx', 'symbolHint_fx']) assert.doesNotMatch(english[key].message, /SJC/, key);
+    assert.ok(english.appDesc.message.length <= 132);
     assert.ok(!files.some((f) => f.includes('coffee-qr')));
     for (const page of ['popup.html', 'detail.html']) assert.doesNotMatch(readFileSync(join(dir, 'ui', page), 'utf8'), /coffee/, page);
     for (const file of readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'))) {
