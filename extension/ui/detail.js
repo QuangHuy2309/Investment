@@ -1,4 +1,4 @@
-import { $, t, el, button, fmt, send, errorText, translate, currentMarket, marketTabs, credit } from './common.js';
+import { $, t, el, button, fmt, send, errorText, translate, currentMarket, marketTabs, credit, useMarket } from './common.js';
 import { keyCard } from './key.js';
 import { lineChart, monthBars, monthColumns, sparkline } from './charts.js';
 import { LARGEST, POPULAR, NAMES } from './tickers.js';
@@ -13,6 +13,7 @@ const stockMarket = symbol && charted.includes(marketOf(symbol).id) ? marketOf(s
 const market = stockMarket ?? await currentMarket(charted);
 const code = symbol ? tickerOf(symbol) : '';
 const usd = market !== 'vn';
+useMarket(market);
 const RANGES = [['range1y', 365], ['range3y', 1096], ['range5y', 1827], ['rangeAll', Infinity]];
 
 // Charts are drawn to the current width; redraw them when the window changes size.

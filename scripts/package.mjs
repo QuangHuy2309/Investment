@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 // (specs/002-multi-market-editions/research.md).
 export const PUBLIC = {
   crypto: { hosts: ['https://community-api.coinmetrics.io'], drop: ['ssi.js', 'dnse.js', 'tiingo.js'] },
-  fx: { hosts: ['https://cdn.jsdelivr.net'], drop: [] },
+  fx: { hosts: ['https://cdn.jsdelivr.net'], drop: ['vangtoday.js'] },
 };
 
 export function build(source, target) {
@@ -33,7 +33,7 @@ export function build(source, target) {
     edit(`sources/${name}`, () => [
       `export const id = '${name.replace('.js', '')}';`,
       'const absent = async () => { throw new Error("not in this build"); };',
-      'export const daily = absent;', 'export const intraday = absent;', 'export const info = absent;', '',
+      'export const CODES = [];', 'export const daily = absent;', 'export const intraday = absent;', 'export const info = absent;', '',
     ].join('\n'));
   }
 }

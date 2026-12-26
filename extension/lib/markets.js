@@ -4,6 +4,7 @@ import * as dnse from '../sources/dnse.js';
 import * as tiingo from '../sources/tiingo.js';
 import * as coinmetrics from '../sources/coinmetrics.js';
 import * as fxrates from '../sources/fxrates.js';
+import * as vangtoday from '../sources/vangtoday.js';
 import { isMarketOpen, lastCompleteDate, noRecentTrade } from './market-hours.js';
 import { LARGEST, POPULAR } from '../ui/tickers.js';
 
@@ -58,7 +59,7 @@ export const MARKETS = {
   },
   // Currencies and metals priced in VND. `daily`: a rate has no trade time. `noHistory`: no suggestions.
   fx: {
-    id: 'fx', sources: [fxrates], symbol: /^(?!VND)[A-Z]{3}$/, epoch: 0, daily: true, noHistory: true,
+    id: 'fx', sources: [vangtoday, fxrates], symbol: /^(?!VND)[A-Z]{3}$/, epoch: 0, daily: true, noHistory: true,
     monthBars: 30, minRefresh: 60, popular: POPULAR.fx, largest: LARGEST.fx,
     isOpen: () => true,
     lastComplete: (now = new Date()) => isoDay(new Date(now.getTime() - DAY_MS)),

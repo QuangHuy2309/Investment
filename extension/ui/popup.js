@@ -1,4 +1,4 @@
-import { $, t, el, button, fmt, send, errorText, translate, locale, currentMarket, marketTabs, credit } from './common.js';
+import { $, t, el, button, fmt, send, errorText, translate, locale, currentMarket, marketTabs, credit, useMarket } from './common.js';
 import { keyCard } from './key.js';
 import { sparkline } from './charts.js';
 import { NAMES, POPULAR, LARGEST } from './tickers.js';
@@ -7,10 +7,14 @@ import { gain } from '../lib/holdings.js';
 
 translate();
 const currency = new Intl.DisplayNames(locale, { type: 'currency' });
-NAMES.fx = Object.fromEntries(POPULAR.fx.map((code) => [code, currency.of(code)]));
+NAMES.fx = Object.fromEntries(POPULAR.fx.map((code) => [code, code === 'SJC' || code === 'XAU' ? t(`gold_${code}`) : currency.of(code)]));
 let market = await currentMarket();
 
+// What a stored price is multiplied by to show it in the chosen unit.
+let factor = 1;
+
 function setup() {
+  factor = useMarket(market);
   marketTabs($('markets'), market, (id) => { market = id; setup(); render(); });
   $('tickerList').replaceChildren(...[...POPULAR[market]].sort().map((code) => new Option(NAMES[market]?.[code] ?? '', code)));
   $('symbol').placeholder = t(`symbolHint_${market}`);
@@ -98,8 +102,18 @@ function openForm(li, { type, symbol, names, saved, help, remove: label }) {
   const close = (form) => { form.nextSibling.remove(); form.remove(); };
   if (open) close(open);
   if (same) return;
+  const money = (name) => ['low', 'high', 'cost'].includes(name);
+  const shown = (name) => {
+    const value = saved?.[name];
+    return value === null || value === undefined ? '' : String(money(name) ? Number((value * factor).toPrecision(8)) : value);
+  };
   const inputs = Object.entries(names).map(([name, key]) =>
-    Object.assign(el('input', ''), { type: 'number', step: 'any', min: '0', name, value: saved?.[name] ?? '', title: t(key) }));
+    Object.assign(el('input', ''), { type: 'number', step: 'any', min: '0', name, value: shown(name), title: t(key) }));
+  // Typed money is in the shown unit; an untouched box keeps the stored number, free of rounding.
+  const stored = ({ name, value }) => {
+    if (value === '' || !money(name)) return value;
+    return value === shown(name) ? saved[name] : Number(value) / factor;
+  };
   const save = async (values) => {
     const reply = await send({ type, symbol, ...Object.fromEntries(Object.keys(names).map((name, i) => [name, values[i]])) });
     showError(reply);
@@ -112,7 +126,7 @@ function openForm(li, { type, symbol, names, saved, help, remove: label }) {
   form.dataset.kind = type;
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    save(inputs.map((input) => input.value));
+    save(inputs.map(stored));
   });
   form.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); close(form); } });
   li.append(form, el('p', 'muted alerthelp', help));
@@ -181,7 +195,7 @@ function row({ symbol, exchange, quote, stale, status, noRecentTrade, alert, hol
     noRecentTrade && status !== 'unavailable' ? el('span', 'badge warn', `⚠ ${t('noRecentTrade')}`) : null,
     stale && status === 'stale' ? el('span', 'badge warn', `⚠ ${t('stale')}`) : null);
   const meta = quote
-    ? `${t(market === 'crypto' ? 'latest' : market === 'fx' ? 'dailyRate' : 'delayed')} · ${quote.barTime ? fmt.time(quote.barTime) : fmt.date(quote.barDate)} · ${quote.source.toUpperCase()}`
+    ? `${quote.bid ? `${t('sellPrice')} · ${t('buyBack', fmt.price(quote.bid))}` : t(market === 'crypto' ? 'latest' : market === 'fx' ? 'dailyRate' : 'delayed')} · ${quote.barTime ? fmt.time(quote.barTime) : fmt.date(quote.barDate)} · ${quote.source.toUpperCase()}`
     : t('noPrice');
   let mini = null;
   if (quote?.monthDates?.length > 1) {
@@ -194,7 +208,7 @@ function row({ symbol, exchange, quote, stale, status, noRecentTrade, alert, hol
   if (quote) metaLine.title = `${t('fetchedAt')} ${fmt.time(quote.fetchedAt)}`;
   const line = el('div', 'alertline');
   showAlert(line, alert);
-  li.append(...[head, mini, flags, metaLine, holdingLine(holding, quote?.price), line].filter(Boolean));
+  li.append(...[head, mini, flags, metaLine, holdingLine(holding, quote?.bid ?? quote?.price), line].filter(Boolean));
   return li;
 }
 

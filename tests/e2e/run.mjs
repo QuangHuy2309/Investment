@@ -98,6 +98,12 @@ try {
   const popup = await open(`${base}/popup.html`, 404, 600);
   await popup.until(`!document.getElementById('empty').hidden`);
   await popup.shot('popup-empty');
+  assert.equal(await popup.run(`document.getElementById('unit').value`), lang === 'vi' ? 'VND' : 'USD');
+  // Vietnamese steps read stored prices, so they run in VND.
+  const useUnit = (value) => popup.run(`chrome.storage.local.set({ unit: '${value}' })`);
+  await useUnit('VND');
+  await popup.goto(`${base}/popup.html`);
+  await popup.until(`!document.getElementById('empty').hidden`);
   step('empty watchlist');
 
   for (const symbol of ['FPT', 'SHS', 'VNM']) assert.equal((await send(popup, { type: 'add', market: 'vn', symbol })).ok, true, symbol);
@@ -291,7 +297,8 @@ try {
   assert.ok((await send(picks, { type: 'list', market: 'vn' })).data.some((w) => w.symbol === 'VIC'), 'unticked ticker stays on the watchlist');
   step('unticking hides a ticker without removing it');
 
-  // Crypto tab: live data from Coin Metrics.
+  // Crypto tab: live data from Coin Metrics, in its own unit.
+  await useUnit('USD');
   await popup.goto(`${base}/popup.html`);
   const tab = (page, index) => page.run(`document.querySelectorAll('#markets button')[${index}].click()`);
   await popup.until(`document.querySelectorAll('#markets button').length === 4`);
@@ -335,7 +342,7 @@ try {
   await coin.until(`document.querySelectorAll('#phases tr').length === 13`, 90);
   assert.equal(await coin.run(`document.querySelectorAll('#recent th').length`), 2, 'close only');
   assert.ok(await coin.run(`document.querySelectorAll('#years tr').length`) > 12, 'long history');
-  assert.match(await coin.run(`document.getElementById('priceTitle').textContent`), /USD/);
+  assert.match(await coin.run(`document.getElementById('priceTitle').textContent`), /US dollars|đô la Mỹ/);
   assert.doesNotMatch(await coin.run(`document.getElementById('stock').textContent`), /thousand VND|nghìn đồng/);
   await coin.shot('crypto-detail');
   const coinPicks = await open(`${base}/detail.html?m=crypto#picks`, 1150, 700);
@@ -391,18 +398,23 @@ try {
   assert.ok(vnList.length > 3 && vnList.every((w) => !w.symbol.includes(':')), 'Vietnam list holds only bare tickers');
   step('Vietnam watchlist keeps its old keys beside the other markets');
 
+  await useUnit('VND');
   await popup.goto(`${base}/popup.html`);
   await popup.until(`document.querySelectorAll('#markets button').length === 4`);
   await tab(popup, 3);
   await popup.until(`document.querySelectorAll('#ready button').length === 8`);
-  for (const symbol of ['USD', 'XAU', 'KRW']) assert.equal((await send(popup, { type: 'add', market: 'fx', symbol })).ok, true, symbol);
+  for (const symbol of ['USD', 'XAU', 'KRW', 'SJC']) assert.equal((await send(popup, { type: 'add', market: 'fx', symbol })).ok, true, symbol);
   await popup.goto(`${base}/popup.html`);
-  await popup.until(`document.querySelectorAll('#list li').length === 3`);
+  await popup.until(`document.querySelectorAll('#list li').length === 4`);
   const rates = (await send(popup, { type: 'list', market: 'fx' })).data;
   assert.ok(rates[0].quote.price > 10_000 && rates[1].quote.price > 50_000_000 && rates[2].quote.price < 100, JSON.stringify(rates.map((r) => r.quote.price)));
   assert.ok(rates.every((r) => !r.stale && !r.noRecentTrade));
+  assert.ok(rates[3].quote.price > 50_000_000 && rates[3].quote.bid < rates[3].quote.price, 'SJC bar, sell above buy-back');
   await popup.shot('fx');
-  step('currencies and gold in VND');
+  await popup.run(`(() => { const units = document.getElementById('unit'); units.value = 'USD'; units.dispatchEvent(new Event('change')); })()`);
+  await popup.until(`/1[.,]00/.test(document.querySelector('#list .price')?.textContent ?? '')`);
+  await popup.shot('fx-usd');
+  step('currencies and gold in VND, then in USD');
 
   const settings = await open(`${base}/detail.html#data`, 1000, 500);
   await settings.until(`!!document.getElementById('erase')`);
@@ -430,7 +442,7 @@ try {
   step('public build offers crypto only');
 
   const hosts = [...new Set([...requests].filter((u) => u.startsWith('http')).map((u) => new URL(u).host))].sort();
-  assert.ok(hosts.every((h) => ['iboard-api.ssi.com.vn', 'iboard-query.ssi.com.vn', 'services.entrade.com.vn', 'community-api.coinmetrics.io', 'cdn.jsdelivr.net'].includes(h)), String(hosts));
+  assert.ok(hosts.every((h) => ['iboard-api.ssi.com.vn', 'iboard-query.ssi.com.vn', 'services.entrade.com.vn', 'community-api.coinmetrics.io', 'cdn.jsdelivr.net', 'vang.today'].includes(h)), String(hosts));
   step(`network: only ${hosts.join(', ')}`);
 
   // Offline failures above are expected network errors; anything else is a bug.

@@ -6,6 +6,8 @@ import { rank, suggest } from './lib/season.js';
 import * as store from './lib/store.js';
 import { evaluate, parseRange } from './lib/alerts.js';
 import { parseHolding } from './lib/holdings.js';
+import { defaultUnit, scale } from './lib/units.js';
+import * as fxrates from './sources/fxrates.js';
 import vi from './_locales/vi/messages.json' with { type: 'json' };
 import en from './_locales/en/messages.json' with { type: 'json' };
 
@@ -42,6 +44,7 @@ async function quoteFrom(source, symbol) {
     // A daily bar has no trade time, only a date.
     barTime: minutes.length && !marketOf(symbol).daily ? last.time * 1000 : null,
     barDate: last.date,
+    ...(last.bid && { bid: last.bid }),
     fetchedAt: Date.now(),
     source: source.id,
     // About one month of closes for the popup's mini chart.
@@ -63,7 +66,8 @@ async function fetchQuote(symbol) {
       await noteSource(source.id);
       return quote;
     } catch (e) {
-      failure = e;
+      // "Not my symbol" from one source must not hide why the other failed.
+      if (!failure || e.kind !== 'unknown-symbol') failure = e;
       await noteSource(source.id, e);
     }
   }
@@ -195,17 +199,20 @@ async function notify(symbol, alert) {
   const { lang } = await chrome.storage.local.get('lang');
   const language = lang ?? (chrome.i18n.getUILanguage().startsWith('vi') ? 'vi' : 'en');
   const text = (key) => (language === 'vi' ? vi : en)[key].message;
+  const { unit } = await chrome.storage.local.get('unit');
+  const { k, label } = scale(marketOf(symbol).id, defaultUnit(unit, language), await store.get('usdvnd'));
   const number = (n) => new Intl.NumberFormat(language, { maximumSignificantDigits: 8 }).format(n);
+  const money = (n) => number(n * k);
   const range = [
-    alert.low === null ? alert.high !== null && `≤ ${number(alert.high)}` : alert.high === null ? `≥ ${number(alert.low)}`
-      : `${number(alert.low)} – ${number(alert.high)}`,
+    alert.low === null ? alert.high !== null && `≤ ${money(alert.high)}` : alert.high === null ? `≥ ${money(alert.low)}`
+      : `${money(alert.low)} – ${money(alert.high)}`,
     alert.move && `±${number(alert.move)}%`,
   ].filter(Boolean).join(' · ');
   const id = `alert:${symbol}`;
   await chrome.notifications.clear(id); // otherwise a repeat only updates silently
   await chrome.notifications.create(id, {
     type: 'basic', iconUrl: 'icons/icon128.png', priority: 2, requireInteraction: true,
-    title: `${tickerOf(symbol)}: ${number(alert.price)}`,
+    title: `${tickerOf(symbol)}: ${money(alert.price)} ${text(label)}`,
     message: `${text('alertHit')} ${range} (${new Date(alert.priceAt).toLocaleTimeString(language)})`,
   });
 }
@@ -348,6 +355,13 @@ const handlers = {
 
 // These wait on the network or on history, so they must not hold the watchlist queue; they lock only to write.
 const historyHandlers = {
+  // VND for one US dollar, for showing prices in the other unit. The last known rate serves when offline.
+  async usdvnd() {
+    const rate = await fxrates.intraday('USD').then((bars) => bars[0].close, () => null);
+    if (rate) await store.set('usdvnd', rate);
+    return rate ?? (await store.get('usdvnd')) ?? null;
+  },
+
   async add({ market: id, symbol }) {
     const market = enabled(id);
     const ticker = String(symbol).trim().toUpperCase();

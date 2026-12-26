@@ -27,7 +27,7 @@
     "message": "Nguồn"
   },
   "advice": {
-    "message": "Chỉ để tham khảo, không phải lời khuyên đầu tư. Đơn vị: nghìn đồng."
+    "message": "Chỉ để tham khảo, không phải lời khuyên đầu tư. Đơn vị: {unit}."
   },
   "errorUnknownSymbol": {
     "message": "Không tìm thấy mã này."
@@ -140,7 +140,7 @@
     }
   },
   "priceTitle": {
-    "message": "Giá đóng cửa đã điều chỉnh (nghìn đồng)"
+    "message": "Giá đóng cửa đã điều chỉnh ({unit})"
   },
   "range1y": {
     "message": "1 năm"
@@ -392,13 +392,13 @@
     }
   },
   "picksLink": {
-    "message": "Gợi ý"
+    "message": "Gợi ý mua/bán"
   },
   "picksTitle": {
-    "message": "So sánh gợi ý trong danh sách"
+    "message": "So sánh thời điểm mua/bán trong danh sách"
   },
   "picksHint": {
-    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ). Đường vàng nét đứt: giá đầu kỳ. Số dưới tháng: khoảng giá tham khảo (nghìn đồng), không phải dự báo. Xu hướng: giá so với trung bình 200 phiên (khoảng 10 tháng), không ảnh hưởng thứ hạng."
+    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ). Đường vàng nét đứt: giá đầu kỳ. Số dưới tháng: khoảng giá tham khảo ({unit}), không phải dự báo. Xu hướng: giá so với trung bình 200 phiên (khoảng 10 tháng), không ảnh hưởng thứ hạng."
   },
   "col_any": {
     "message": "Mua tháng bất kỳ"
@@ -464,10 +464,10 @@
     "message": "Chưa chọn mã nào. Mở \"Chọn mã\" để chọn."
   },
   "back": {
-    "message": "Bảng gợi ý"
+    "message": "Gợi ý mua/bán"
   },
   "zonesHow": {
-    "message": "Khoảng giá tham khảo (nghìn đồng). Mua: vùng giá thấp của 60 phiên gần nhất. Bán: giá giữa vùng mua cộng mức thay đổi thường gặp của giai đoạn này trong $p1$ năm ($p2$ đến $p3$). Đây không phải dự báo. Giai đoạn này được chọn vì đã tăng trong chính những năm đó, nên vùng bán có xu hướng cao hơn thực tế.",
+    "message": "Khoảng giá tham khảo ({unit}). Mua: vùng giá thấp của 60 phiên gần nhất. Bán: giá giữa vùng mua cộng mức thay đổi thường gặp của giai đoạn này trong $p1$ năm ($p2$ đến $p3$). Đây không phải dự báo. Giai đoạn này được chọn vì đã tăng trong chính những năm đó, nên vùng bán có xu hướng cao hơn thực tế.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -508,7 +508,7 @@
     "message": "VD: BTC"
   },
   "adviceUsd": {
-    "message": "Chỉ để tham khảo, không phải lời khuyên đầu tư. Đơn vị: đô la Mỹ."
+    "message": "Chỉ để tham khảo, không phải lời khuyên đầu tư. Đơn vị: {unit}."
   },
   "quickAdd": {
     "message": "Thêm nhanh"
@@ -550,7 +550,7 @@
     "message": "Một nguồn, chưa đối chiếu"
   },
   "priceTitleUsd": {
-    "message": "Giá đóng cửa đã điều chỉnh (USD)"
+    "message": "Giá đóng cửa đã điều chỉnh ({unit})"
   },
   "trendHowCrypto": {
     "message": "Trên/dưới TB 200: so giá mới nhất với giá trung bình của 200 ngày gần nhất (khoảng 7 tháng, coin giao dịch cả cuối tuần). Trên: xu hướng dài hạn đang lên. Dưới: đang xuống, nên đợt tăng theo mùa có thể không xảy ra. Chỉ để tham khảo."
@@ -574,10 +574,10 @@
     "message": "Dữ liệu từ"
   },
   "picksHintUsd": {
-    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ). Đường vàng nét đứt: giá đầu kỳ. Số dưới tháng: khoảng giá tham khảo (đô la Mỹ), không phải dự báo. Xu hướng: giá so với trung bình 200 phiên (khoảng 10 tháng), không ảnh hưởng thứ hạng."
+    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ). Đường vàng nét đứt: giá đầu kỳ. Số dưới tháng: khoảng giá tham khảo ({unit}), không phải dự báo. Xu hướng: giá so với trung bình 200 phiên (khoảng 10 tháng), không ảnh hưởng thứ hạng."
   },
   "zonesHowUsd": {
-    "message": "Khoảng giá tham khảo (đô la Mỹ). Mua: vùng giá thấp của 60 phiên gần nhất. Bán: giá giữa vùng mua cộng mức thay đổi thường gặp của giai đoạn này trong $p1$ năm ($p2$ đến $p3$). Đây không phải dự báo. Giai đoạn này được chọn vì đã tăng trong chính những năm đó, nên vùng bán có xu hướng cao hơn thực tế.",
+    "message": "Khoảng giá tham khảo ({unit}). Mua: vùng giá thấp của 60 phiên gần nhất. Bán: giá giữa vùng mua cộng mức thay đổi thường gặp của giai đoạn này trong $p1$ năm ($p2$ đến $p3$). Đây không phải dự báo. Giai đoạn này được chọn vì đã tăng trong chính những năm đó, nên vùng bán có xu hướng cao hơn thực tế.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -591,7 +591,7 @@
     }
   },
   "picksHintCrypto": {
-    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ). Đường vàng nét đứt: giá đầu kỳ. Số dưới tháng: khoảng giá tham khảo (đô la Mỹ), không phải dự báo. Xu hướng: giá so với trung bình 200 ngày (khoảng 7 tháng), không ảnh hưởng thứ hạng."
+    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ). Đường vàng nét đứt: giá đầu kỳ. Số dưới tháng: khoảng giá tham khảo ({unit}), không phải dự báo. Xu hướng: giá so với trung bình 200 ngày (khoảng 7 tháng), không ảnh hưởng thứ hạng."
   },
   "alert": {
     "message": "Báo giá"
@@ -624,13 +624,13 @@
     "message": "Giá phải lớn hơn 0 và \"từ\" không cao hơn \"đến\"."
   },
   "alertHelp_vn": {
-    "message": "Đơn vị nghìn đồng. Biến động: phần trăm tăng hoặc giảm so với giá đóng cửa trước đó. Kiểm tra mỗi 30 giây trong giờ giao dịch, khi trình duyệt đang mở. Ô để trống được bỏ qua."
+    "message": "Đơn vị {unit}. Biến động: phần trăm tăng hoặc giảm so với giá đóng cửa trước đó. Kiểm tra mỗi 30 giây trong giờ giao dịch, khi trình duyệt đang mở. Ô để trống được bỏ qua."
   },
   "alertHelp_us": {
-    "message": "Đơn vị đô la Mỹ. Biến động: phần trăm so với giá đóng cửa trước đó. Gói miễn phí của Tiingo giới hạn số yêu cầu: mỗi cảnh báo quốc tế làm giãn thêm 3 phút giữa hai lần kiểm tra. Trình duyệt phải đang mở."
+    "message": "Đơn vị {unit}. Biến động: phần trăm so với giá đóng cửa trước đó. Gói miễn phí của Tiingo giới hạn số yêu cầu: mỗi cảnh báo quốc tế làm giãn thêm 3 phút giữa hai lần kiểm tra. Trình duyệt phải đang mở."
   },
   "alertHelp_crypto": {
-    "message": "Đơn vị đô la Mỹ. Kiểm tra mỗi 30 giây, khi trình duyệt đang mở. Giá cập nhật mỗi phút. Biến động: phần trăm so với ngày trước đó."
+    "message": "Đơn vị {unit}. Kiểm tra mỗi 30 giây, khi trình duyệt đang mở. Giá cập nhật mỗi phút. Biến động: phần trăm so với ngày trước đó."
   },
   "coffee": {
     "message": "☕ Mời tác giả ly cà phê"
@@ -657,13 +657,13 @@
     "message": "Xóa danh mục giữ"
   },
   "holdHelp_vn": {
-    "message": "Giá theo nghìn đồng, nên lãi lỗ cũng vậy. Chưa tính phí và thuế."
+    "message": "Giá theo {unit}, nên lãi lỗ cũng vậy. Chưa tính phí và thuế."
   },
   "holdHelp_us": {
-    "message": "Đơn vị đô la Mỹ. Chưa tính phí và thuế."
+    "message": "Đơn vị {unit}. Chưa tính phí và thuế."
   },
   "holdHelp_crypto": {
-    "message": "Đơn vị đô la Mỹ. Chưa tính phí và thuế."
+    "message": "Đơn vị {unit}. Chưa tính phí và thuế."
   },
   "import": {
     "message": "Nhập bản sao lưu"
@@ -689,18 +689,47 @@
     "message": "Ngoại tệ"
   },
   "symbolHint_fx": {
-    "message": "VD: USD, XAU (vàng)"
+    "message": "VD: USD, SJC (vàng)"
   },
   "adviceFx": {
-    "message": "Tỷ giá tham khảo theo đồng VN, cập nhật mỗi ngày. Vàng, bạc: giá thế giới quy đổi theo lượng, không phải giá SJC."
+    "message": "Giá tham khảo theo {unit}. XAU, XAG: giá thế giới theo lượng, cập nhật mỗi ngày. SJC: vàng miếng trong nước, giá bán ra theo lượng."
   },
   "dailyRate": {
     "message": "Tỷ giá ngày"
   },
   "alertHelp_fx": {
-    "message": "Đơn vị đồng. Biến động: phần trăm so với ngày trước. Tỷ giá đổi mỗi ngày một lần. Trình duyệt phải đang mở."
+    "message": "Đơn vị {unit}. Biến động: phần trăm so với ngày trước. Tỷ giá đổi mỗi ngày một lần. Trình duyệt phải đang mở."
   },
   "holdHelp_fx": {
-    "message": "Giá theo đồng cho một đơn vị; vàng, bạc tính theo lượng."
+    "message": "Giá theo {unit} cho một đơn vị; vàng, bạc tính theo lượng."
+  },
+  "unit_vnd": {
+    "message": "đồng"
+  },
+  "unit_kvnd": {
+    "message": "nghìn đồng"
+  },
+  "unit_usd": {
+    "message": "đô la Mỹ"
+  },
+  "currencyUnit": {
+    "message": "Đơn vị tiền"
+  },
+  "gold_SJC": {
+    "message": "Vàng SJC"
+  },
+  "gold_XAU": {
+    "message": "Vàng thế giới"
+  },
+  "sellPrice": {
+    "message": "Giá bán ra"
+  },
+  "buyBack": {
+    "message": "mua vào $p1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }

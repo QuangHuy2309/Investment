@@ -7,7 +7,8 @@
 | Section | Contacted | What the request contains |
 |---|---|---|
 | Crypto | community-api.coinmetrics.io | coin symbol, date range |
-| Currencies and gold | cdn.jsdelivr.net | date only; no symbol |
+| Currencies and gold | cdn.jsdelivr.net | date only; no symbol. Also asked for the USD rate when a page opens |
+| SJC gold (private build) | vang.today | gold type, number of days |
 | International (private build) | api.tiingo.com | symbol, date range, your key |
 | Vietnam (private build) | iboard-api.ssi.com.vn, iboard-query.ssi.com.vn, services.entrade.com.vn | ticker, date range |
 

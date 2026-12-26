@@ -1,17 +1,26 @@
 import vi from '../_locales/vi/messages.json' with { type: 'json' };
 import en from '../_locales/en/messages.json' with { type: 'json' };
 import { ENABLED } from '../lib/edition.js';
+import { UNITS, defaultUnit, scale } from '../lib/units.js';
 
 // chrome.i18n only follows the browser's language, so the pages read the same files themselves.
 const LANGUAGES = { vi: 'Tiếng Việt', en: 'English' };
 const saved = (await chrome.storage.local.get('lang')).lang;
 export const locale = LANGUAGES[saved] ? saved : chrome.i18n.getUILanguage().startsWith('vi') ? 'vi' : 'en';
 const messages = locale === 'vi' ? vi : en;
+export const unit = defaultUnit((await chrome.storage.local.get('unit')).unit, locale);
+let rate = (await chrome.storage.local.get('usdvnd')).usdvnd;
+let current = { k: 1, label: 'unit_vnd' };
+// Call before showing a market's prices: it sets what fmt multiplies by and what {unit} says.
+export function useMarket(market) {
+  current = scale(market, unit, rate);
+  return current.k;
+}
 
 export function t(key, ...subs) {
   const entry = messages[key];
   if (!entry) return key;
-  return entry.message.replace(/\$(\w+)\$/g, (_, name) => subs[Number(entry.placeholders[name].content.slice(1)) - 1]);
+  return entry.message.replaceAll('{unit}', () => messages[current.label].message).replace(/\$(\w+)\$/g, (_, name) => subs[Number(entry.placeholders[name].content.slice(1)) - 1]);
 }
 export const $ = (id) => document.getElementById(id);
 
@@ -54,6 +63,13 @@ export function translate(root = document) {
     // The popup is short: bring the opened code into sight.
     qr.parentElement.addEventListener('toggle', (e) => e.target.open && qr.scrollIntoView({ block: 'nearest' }));
   }
+  const units = $('unit');
+  units.setAttribute('aria-label', t('currencyUnit'));
+  units.replaceChildren(...UNITS.map((code) => new Option(code, code, false, code === unit)));
+  units.addEventListener('change', async () => {
+    await chrome.storage.local.set({ unit: units.value });
+    location.reload();
+  });
   const picker = $('lang');
   picker.setAttribute('aria-label', t('language'));
   picker.replaceChildren(...Object.entries(LANGUAGES).map(([code, name]) => new Option(name, code, false, code === locale)));
@@ -94,8 +110,8 @@ const monthName = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'U
 const day = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
 
 export const fmt = {
-  price: (n) => (small(n) ? tiny : huge(n) ? whole : price).format(n),
-  signed: (n) => (small(n) ? tinySigned : huge(n) ? wholeSigned : signed).format(n),
+  price: (value) => { const n = value * current.k; return (small(n) ? tiny : huge(n) ? whole : price).format(n); },
+  signed: (value) => { const n = value * current.k; return (small(n) ? tinySigned : huge(n) ? wholeSigned : signed).format(n); },
   percent: (n) => percent.format(n),
   share: (n) => share.format(n),
   month: (m) => monthName.format(Date.UTC(2000, m - 1, 1)),
@@ -116,3 +132,7 @@ export async function send(message) {
     return { ok: false, error: 'unknown' };
   }
 }
+
+// The stored rate is used at once and refreshed for next time; only the very first page waits for it.
+const fresh = send({ type: 'usdvnd' });
+if (!rate) rate = (await fresh).data;

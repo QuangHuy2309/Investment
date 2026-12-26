@@ -19,7 +19,7 @@ test('public build holds only permitted markets, hosts and addresses', async () 
     assert.ok(!files.some((f) => f.includes('coffee-qr')));
     for (const page of ['popup.html', 'detail.html']) assert.doesNotMatch(readFileSync(join(dir, 'ui', page), 'utf8'), /coffee/, page);
     for (const file of readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'))) {
-      assert.doesNotMatch(readFileSync(join(dir, file), 'utf8'), /ssi\.com\.vn|entrade|api\.tiingo/, file);
+      assert.doesNotMatch(readFileSync(join(dir, file), 'utf8'), /ssi\.com\.vn|entrade|api\.tiingo|vang\.today/, file);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });

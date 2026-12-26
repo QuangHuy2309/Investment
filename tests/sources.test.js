@@ -133,3 +133,17 @@ test('fx rates: price in VND, gold per luong, missing days skipped', async () =>
     globalThis.fetch = original;
   }
 });
+
+test('SJC gold: sell is the price, buy is the bid, other codes are not its own', async () => {
+  const gold = await import('../extension/sources/vangtoday.js');
+  const original = globalThis.fetch;
+  const day = (date, buy, sell) => ({ date, prices: { SJL1L10: { buy, sell } } });
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ history: [day('2026-12-24', 130, 134), day('2026-12-23', 129, 133)] }) });
+  try {
+    await assert.rejects(gold.intraday('USD'), { kind: 'unknown-symbol' });
+    const bars = await gold.daily('SJC', Date.parse('2026-12-23') / 1000, Date.parse('2026-12-24') / 1000);
+    assert.deepEqual(bars.map((b) => [b.date, b.close, b.bid]), [['2026-12-23', 133, 129], ['2026-12-24', 134, 130]]);
+  } finally {
+    globalThis.fetch = original;
+  }
+});

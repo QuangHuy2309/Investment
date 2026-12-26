@@ -27,7 +27,7 @@
     "message": "Source"
   },
   "advice": {
-    "message": "Information only, not financial advice. Unit: thousand VND."
+    "message": "Information only, not financial advice. Unit: {unit}."
   },
   "errorUnknownSymbol": {
     "message": "Ticker not found."
@@ -140,7 +140,7 @@
     }
   },
   "priceTitle": {
-    "message": "Adjusted closing price (thousand VND)"
+    "message": "Adjusted closing price ({unit})"
   },
   "range1y": {
     "message": "1Y"
@@ -392,13 +392,13 @@
     }
   },
   "picksLink": {
-    "message": "Suggestions"
+    "message": "Buy/sell timing"
   },
   "picksTitle": {
-    "message": "Suggestions across your watchlist"
+    "message": "Buy/sell timing across your watchlist"
   },
   "picksHint": {
-    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period. Numbers under a month: reference price range (thousand VND), not a forecast. Trend: price against its 200-session average (about 10 months); it does not affect the ranking."
+    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period. Numbers under a month: reference price range ({unit}), not a forecast. Trend: price against its 200-session average (about 10 months); it does not affect the ranking."
   },
   "col_any": {
     "message": "Any month"
@@ -464,10 +464,10 @@
     "message": "No tickers selected. Open \"Tickers\" to pick some."
   },
   "back": {
-    "message": "Suggestions"
+    "message": "Buy/sell timing"
   },
   "zonesHow": {
-    "message": "Reference price ranges (thousand VND). Buy: the cheaper part of the last 60 sessions. Sell: the middle of the buy range moved by what this window usually did in $p1$ years ($p2$ to $p3$). This is not a forecast. The window was chosen because it rose in these same years, so the sell range leans high.",
+    "message": "Reference price ranges ({unit}). Buy: the cheaper part of the last 60 sessions. Sell: the middle of the buy range moved by what this window usually did in $p1$ years ($p2$ to $p3$). This is not a forecast. The window was chosen because it rose in these same years, so the sell range leans high.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -508,7 +508,7 @@
     "message": "e.g. BTC"
   },
   "adviceUsd": {
-    "message": "Information only, not financial advice. Unit: US dollars."
+    "message": "Information only, not financial advice. Unit: {unit}."
   },
   "quickAdd": {
     "message": "Quick add"
@@ -550,7 +550,7 @@
     "message": "Single source, not cross-checked"
   },
   "priceTitleUsd": {
-    "message": "Adjusted closing price (USD)"
+    "message": "Adjusted closing price ({unit})"
   },
   "trendHowCrypto": {
     "message": "200-day trend: compares the latest close with the average of the last 200 days (about 7 months, coins trade on weekends too). Above: the longer-term direction is up. Below: it is down, so the seasonal rise may not happen. Context only."
@@ -574,10 +574,10 @@
     "message": "Data sourced by"
   },
   "picksHintUsd": {
-    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period. Numbers under a month: reference price range (US dollars), not a forecast. Trend: price against its 200-session average (about 10 months); it does not affect the ranking."
+    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period. Numbers under a month: reference price range ({unit}), not a forecast. Trend: price against its 200-session average (about 10 months); it does not affect the ranking."
   },
   "zonesHowUsd": {
-    "message": "Reference price ranges (US dollars). Buy: the cheaper part of the last 60 sessions. Sell: the middle of the buy range moved by what this window usually did in $p1$ years ($p2$ to $p3$). This is not a forecast. The window was chosen because it rose in these same years, so the sell range leans high.",
+    "message": "Reference price ranges ({unit}). Buy: the cheaper part of the last 60 sessions. Sell: the middle of the buy range moved by what this window usually did in $p1$ years ($p2$ to $p3$). This is not a forecast. The window was chosen because it rose in these same years, so the sell range leans high.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -591,7 +591,7 @@
     }
   },
   "picksHintCrypto": {
-    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period. Numbers under a month: reference price range (US dollars), not a forecast. Trend: price against its 200-day average (about 7 months); it does not affect the ranking."
+    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period. Numbers under a month: reference price range ({unit}), not a forecast. Trend: price against its 200-day average (about 7 months); it does not affect the ranking."
   },
   "alert": {
     "message": "Alert"
@@ -624,13 +624,13 @@
     "message": "Prices must be above 0, and \"from\" no higher than \"to\"."
   },
   "alertHelp_vn": {
-    "message": "In thousand VND. Move: percent up or down from the previous close. Checked every 30 seconds in trading hours, while the browser runs. Empty boxes are ignored."
+    "message": "In {unit}. Move: percent up or down from the previous close. Checked every 30 seconds in trading hours, while the browser runs. Empty boxes are ignored."
   },
   "alertHelp_us": {
-    "message": "In US dollars. Move: percent from the previous close. The free Tiingo plan limits requests: each US alert adds 3 minutes between checks. The browser must be running."
+    "message": "In {unit}. Move: percent from the previous close. The free Tiingo plan limits requests: each US alert adds 3 minutes between checks. The browser must be running."
   },
   "alertHelp_crypto": {
-    "message": "In US dollars. Checked every 30 seconds while the browser runs. The price updates every minute. Move: percent from the previous day."
+    "message": "In {unit}. Checked every 30 seconds while the browser runs. The price updates every minute. Move: percent from the previous day."
   },
   "coffee": {
     "message": "☕ Buy me a coffee"
@@ -657,13 +657,13 @@
     "message": "Delete holding"
   },
   "holdHelp_vn": {
-    "message": "Price in thousand VND, so gain and loss are too. Fees and tax are not counted."
+    "message": "Price in {unit}, so gain and loss are too. Fees and tax are not counted."
   },
   "holdHelp_us": {
-    "message": "In US dollars. Fees and tax are not counted."
+    "message": "In {unit}. Fees and tax are not counted."
   },
   "holdHelp_crypto": {
-    "message": "In US dollars. Fees and tax are not counted."
+    "message": "In {unit}. Fees and tax are not counted."
   },
   "import": {
     "message": "Import backup"
@@ -689,18 +689,47 @@
     "message": "Currencies"
   },
   "symbolHint_fx": {
-    "message": "e.g. USD, XAU (gold)"
+    "message": "e.g. USD, SJC (gold)"
   },
   "adviceFx": {
-    "message": "Reference rates in VND, updated daily. Gold and silver: world price per lượng, not SJC."
+    "message": "Reference prices in {unit}. XAU, XAG: world price per lượng, updated daily. SJC: Vietnam gold bar, selling price per lượng."
   },
   "dailyRate": {
     "message": "Daily rate"
   },
   "alertHelp_fx": {
-    "message": "In VND. Move: percent from the previous day. The rate changes once a day. The browser must be running."
+    "message": "In {unit}. Move: percent from the previous day. The rate changes once a day. The browser must be running."
   },
   "holdHelp_fx": {
-    "message": "Price in VND for one unit; gold and silver per lượng."
+    "message": "Price in {unit} for one unit; gold and silver per lượng."
+  },
+  "unit_vnd": {
+    "message": "VND"
+  },
+  "unit_kvnd": {
+    "message": "thousand VND"
+  },
+  "unit_usd": {
+    "message": "US dollars"
+  },
+  "currencyUnit": {
+    "message": "Currency unit"
+  },
+  "gold_SJC": {
+    "message": "SJC gold (Vietnam)"
+  },
+  "gold_XAU": {
+    "message": "World gold"
+  },
+  "sellPrice": {
+    "message": "Selling price"
+  },
+  "buyBack": {
+    "message": "buy-back $p1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   }
 }
