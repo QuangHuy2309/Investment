@@ -19,10 +19,12 @@ export const LARGEST = {
   vn: words('VIC VHM VCB CTG TCB VPB BID VPL GAS MBB'),
   us: Object.keys(NAMES.us).slice(0, 10),
   crypto: words('BTC ETH XRP BNB SOL DOGE ADA TRX LINK AVAX'),
+  fx: words('USD XAU EUR JPY KRW CNY THB GBP AUD SGD'),
 };
 
 export const POPULAR = {
   vn: [...LARGEST.vn, ...words('HPG FPT MCH HDB STB LPB ACB MSN MWG VNM GVR SSI VJC SAB BSR SHB VIB VRE PLX SHS PVS VGI ACV DGC VND REE PNJ KDH NLG DCM')],
   us: Object.keys(NAMES.us),
   crypto: Object.keys(NAMES.crypto),
+  fx: [...LARGEST.fx, ...words('TWD HKD CHF CAD XAG')],
 };

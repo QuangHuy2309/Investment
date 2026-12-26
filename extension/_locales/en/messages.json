@@ -467,7 +467,7 @@
     "message": "Suggestions"
   },
   "zonesHow": {
-    "message": "Reference price ranges (thousand VND). Buy: the cheaper part of the last 60 sessions. Sell: the middle of the buy range moved by what this window usually did in $p1$ years ($p2$ to $p3$). This is not a forecast.",
+    "message": "Reference price ranges (thousand VND). Buy: the cheaper part of the last 60 sessions. Sell: the middle of the buy range moved by what this window usually did in $p1$ years ($p2$ to $p3$). This is not a forecast. The window was chosen because it rose in these same years, so the sell range leans high.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -577,7 +577,7 @@
     "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period. Numbers under a month: reference price range (US dollars), not a forecast. Trend: price against its 200-session average (about 10 months); it does not affect the ranking."
   },
   "zonesHowUsd": {
-    "message": "Reference price ranges (US dollars). Buy: the cheaper part of the last 60 sessions. Sell: the middle of the buy range moved by what this window usually did in $p1$ years ($p2$ to $p3$). This is not a forecast.",
+    "message": "Reference price ranges (US dollars). Buy: the cheaper part of the last 60 sessions. Sell: the middle of the buy range moved by what this window usually did in $p1$ years ($p2$ to $p3$). This is not a forecast. The window was chosen because it rose in these same years, so the sell range leans high.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -609,10 +609,10 @@
     "message": "Delete alert"
   },
   "alertHit": {
-    "message": "Price is in your range"
+    "message": "Alert condition met:"
   },
   "alertInside": {
-    "message": "in range now"
+    "message": "condition met now"
   },
   "alertWatching": {
     "message": "watching"
@@ -624,13 +624,13 @@
     "message": "Prices must be above 0, and \"from\" no higher than \"to\"."
   },
   "alertHelp_vn": {
-    "message": "In thousand VND. Checked every 30 seconds in trading hours, while the browser runs. One box may be left empty."
+    "message": "In thousand VND. Move: percent up or down from the previous close. Checked every 30 seconds in trading hours, while the browser runs. Empty boxes are ignored."
   },
   "alertHelp_us": {
-    "message": "In US dollars. The free Tiingo plan limits requests: each US alert adds 90 seconds between checks. The browser must be running."
+    "message": "In US dollars. Move: percent from the previous close. The free Tiingo plan limits requests: each US alert adds 3 minutes between checks. The browser must be running."
   },
   "alertHelp_crypto": {
-    "message": "In US dollars. Checked every 30 seconds while the browser runs. The price updates every minute."
+    "message": "In US dollars. Checked every 30 seconds while the browser runs. The price updates every minute. Move: percent from the previous day."
   },
   "coffee": {
     "message": "☕ Buy me a coffee"
@@ -640,5 +640,67 @@
   },
   "coffeeAlt": {
     "message": "VietQR code for a bank transfer to Luong Quang Huy, Techcombank 2309 1999 09"
+  },
+  "alertMove": {
+    "message": "Daily move (%)"
+  },
+  "holding": {
+    "message": "Holding"
+  },
+  "holdQty": {
+    "message": "Quantity"
+  },
+  "holdCost": {
+    "message": "Price paid each"
+  },
+  "holdDelete": {
+    "message": "Delete holding"
+  },
+  "holdHelp_vn": {
+    "message": "Price in thousand VND, so gain and loss are too. Fees and tax are not counted."
+  },
+  "holdHelp_us": {
+    "message": "In US dollars. Fees and tax are not counted."
+  },
+  "holdHelp_crypto": {
+    "message": "In US dollars. Fees and tax are not counted."
+  },
+  "import": {
+    "message": "Import backup"
+  },
+  "imported": {
+    "message": "Added $p1$ tickers, skipped $p2$. Prices are downloaded again.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "errorInvalidHolding": {
+    "message": "Enter a quantity and a price, both above zero."
+  },
+  "errorInvalidBackup": {
+    "message": "This file is not a backup of this extension."
+  },
+  "market_fx": {
+    "message": "Currencies"
+  },
+  "symbolHint_fx": {
+    "message": "e.g. USD, XAU (gold)"
+  },
+  "adviceFx": {
+    "message": "Reference rates in VND, updated daily. Gold and silver: world price per lượng, not SJC."
+  },
+  "dailyRate": {
+    "message": "Daily rate"
+  },
+  "alertHelp_fx": {
+    "message": "In VND. Move: percent from the previous day. The rate changes once a day. The browser must be running."
+  },
+  "holdHelp_fx": {
+    "message": "Price in VND for one unit; gold and silver per lượng."
   }
 }

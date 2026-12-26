@@ -1,12 +1,13 @@
 # Privacy statement: Stock & Coin Watchlist
 
-**Stored on your device only:** your watchlists, price history, settings, chosen language and, if you add one, your Tiingo key. Nothing is sent to the author. There is no account, no analytics and no advertising.
+**Stored on your device only:** your watchlists, holdings, price history, settings, chosen language and, if you add one, your Tiingo key. Nothing is sent to the author. There is no account, no analytics and no advertising.
 
 **Network requests**, only for the symbols you follow:
 
 | Section | Contacted | What the request contains |
 |---|---|---|
 | Crypto | community-api.coinmetrics.io | coin symbol, date range |
+| Currencies and gold | cdn.jsdelivr.net | date only; no symbol |
 | International (private build) | api.tiingo.com | symbol, date range, your key |
 | Vietnam (private build) | iboard-api.ssi.com.vn, iboard-query.ssi.com.vn, services.entrade.com.vn | ticker, date range |
 

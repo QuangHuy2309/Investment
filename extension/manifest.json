@@ -13,7 +13,8 @@
     "https://iboard-query.ssi.com.vn/*",
     "https://services.entrade.com.vn/*",
     "https://api.tiingo.com/*",
-    "https://community-api.coinmetrics.io/*"
+    "https://community-api.coinmetrics.io/*",
+    "https://cdn.jsdelivr.net/*"
   ],
   "background": {
     "service_worker": "background.js",
@@ -29,7 +30,7 @@
     }
   },
   "content_security_policy": {
-    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; connect-src https://iboard-api.ssi.com.vn https://iboard-query.ssi.com.vn https://services.entrade.com.vn https://api.tiingo.com https://community-api.coinmetrics.io"
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; connect-src https://iboard-api.ssi.com.vn https://iboard-query.ssi.com.vn https://services.entrade.com.vn https://api.tiingo.com https://community-api.coinmetrics.io https://cdn.jsdelivr.net"
   },
   "icons": {
     "16": "icons/icon16.png",

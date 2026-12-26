@@ -3,10 +3,12 @@
 import { cpSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-// Crypto: Coin Metrics, CC BY-NC 4.0. Add a market here only with written permission for its source
+// Crypto: Coin Metrics, CC BY-NC 4.0. Currencies and metals: fawazahmed0/exchange-api, CC0.
+// Add a market here only with written permission for its source
 // (specs/002-multi-market-editions/research.md).
 export const PUBLIC = {
   crypto: { hosts: ['https://community-api.coinmetrics.io'], drop: ['ssi.js', 'dnse.js', 'tiingo.js'] },
+  fx: { hosts: ['https://cdn.jsdelivr.net'], drop: [] },
 };
 
 export function build(source, target) {
@@ -23,6 +25,9 @@ export function build(source, target) {
       manifest.content_security_policy.extension_pages.replace(/connect-src .*/, `connect-src ${hosts.join(' ')}`);
     return JSON.stringify(manifest, null, 2);
   });
+  // Coin data is licensed for non-commercial use only, so the public build asks for no donations.
+  for (const page of ['ui/popup.html', 'ui/detail.html']) edit(page, (text) => text.replace(/\s*<details class="coffee">[\s\S]*?<\/details>/, ''));
+  rmSync(new URL('ui/coffee-qr.png', target));
   // Sources of markets left out are replaced by stubs, so their addresses do not ship either.
   for (const name of Object.values(PUBLIC).flatMap((m) => m.drop)) {
     edit(`sources/${name}`, () => [

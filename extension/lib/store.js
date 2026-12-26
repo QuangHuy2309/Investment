@@ -1,5 +1,6 @@
-// Watchlist, quotes, settings, source status: chrome.storage.local. History: IndexedDB.
-const DEFAULTS = { watchlist: [], quotes: {}, sources: {}, history: {}, alerts: {}, settings: { refreshMinutes: 5 } };
+// Watchlist, quotes, alerts, holdings, source status: chrome.storage.local. History: IndexedDB.
+export const REFRESH_MINUTES = 5;
+const DEFAULTS = { watchlist: [], quotes: {}, sources: {}, history: {}, alerts: {}, holdings: {} };
 
 export async function get(key) {
   const stored = (await chrome.storage.local.get(key))[key];
@@ -58,7 +59,16 @@ export const putPrices = (symbol, rows, { replace = false, event = null } = {}) 
   });
 
 export const deleteHistory = (symbol) =>
-  transaction('prices', 'readwrite', (tx) => { tx.objectStore('prices').delete(range(symbol)); });
+  transaction(['prices', 'events'], 'readwrite', (tx) => {
+    tx.objectStore('prices').delete(range(symbol));
+    const request = tx.objectStore('events').openCursor();
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) return;
+      if (cursor.value.symbol === symbol) cursor.delete();
+      cursor.continue();
+    };
+  });
 
 export async function eraseAll() {
   await transaction(['prices', 'events'], 'readwrite', (tx) => {

@@ -16,15 +16,15 @@ export function t(key, ...subs) {
 export const $ = (id) => document.getElementById(id);
 
 // The selected market is remembered; a page link may force one with ?m=.
-export async function currentMarket() {
+export async function currentMarket(ids = ENABLED) {
   const asked = new URLSearchParams(location.search).get('m') ?? (await chrome.storage.local.get('market')).market;
-  return ENABLED.includes(asked) ? asked : ENABLED[0];
+  return ids.includes(asked) ? asked : ids[0];
 }
 
-export function marketTabs(node, current, choose) {
-  node.hidden = ENABLED.length < 2;
+export function marketTabs(node, current, choose, ids = ENABLED) {
+  node.hidden = ids.length < 2;
   node.setAttribute('aria-label', t('markets'));
-  node.replaceChildren(...ENABLED.map((id) => {
+  node.replaceChildren(...ids.map((id) => {
     const tab = button('', t(`market_${id}`), async () => {
       if (tab.getAttribute('aria-pressed') === 'true') return;
       await chrome.storage.local.set({ market: id });
@@ -83,6 +83,10 @@ const signed = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximum
 // Coins worth fractions of a cent must not show as zero.
 const tiny = new Intl.NumberFormat(locale, { maximumSignificantDigits: 4 });
 const tinySigned = new Intl.NumberFormat(locale, { maximumSignificantDigits: 3, signDisplay: 'exceptZero' });
+// Gold in VND runs to nine digits: decimals would only crowd the row.
+const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+const wholeSigned = new Intl.NumberFormat(locale, { maximumFractionDigits: 0, signDisplay: 'exceptZero' });
+const huge = (n) => Math.abs(n) >= 100_000;
 const small = (n) => n !== 0 && Math.abs(n) < 1;
 const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' });
 const share = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
@@ -90,8 +94,8 @@ const monthName = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'U
 const day = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
 
 export const fmt = {
-  price: (n) => (small(n) ? tiny : price).format(n),
-  signed: (n) => (small(n) ? tinySigned : signed).format(n),
+  price: (n) => (small(n) ? tiny : huge(n) ? whole : price).format(n),
+  signed: (n) => (small(n) ? tinySigned : huge(n) ? wholeSigned : signed).format(n),
   percent: (n) => percent.format(n),
   share: (n) => share.format(n),
   month: (m) => monthName.format(Date.UTC(2000, m - 1, 1)),
@@ -101,7 +105,7 @@ export const fmt = {
 
 const ERRORS = {
   'unknown-symbol': 'errorUnknownSymbol', 'invalid-symbol': 'errorInvalidSymbol', duplicate: 'errorDuplicate',
-  full: 'errorFull', network: 'errorNetwork', 'no-key': 'errorNoKey', 'bad-key': 'errorBadKey', 'rate-limit': 'errorRateLimit', 'invalid-key': 'errorInvalidKey', 'invalid-range': 'errorInvalidRange', 'bad-payload': 'errorBadPayload', 'storage-full': 'errorStorageFull',
+  full: 'errorFull', network: 'errorNetwork', 'no-key': 'errorNoKey', 'bad-key': 'errorBadKey', 'rate-limit': 'errorRateLimit', 'invalid-key': 'errorInvalidKey', 'invalid-range': 'errorInvalidRange', 'bad-payload': 'errorBadPayload', 'storage-full': 'errorStorageFull', 'invalid-holding': 'errorInvalidHolding', 'invalid-backup': 'errorInvalidBackup',
 };
 export const errorText = (kind) => t(ERRORS[kind] ?? 'errorUnknown');
 

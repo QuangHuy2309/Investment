@@ -11,6 +11,17 @@ test('ranges: one or both sides, positive, ordered', () => {
   assert.ok(!inRange({ low: 10, high: 12 }, 12.01) && inRange({ low: null, high: 12 }, 1));
 });
 
+test('percent move: up or down from the previous close, alone or with a range', () => {
+  assert.deepEqual(parseRange('', '', '5'), { low: null, high: null, move: 5 });
+  for (const bad of ['0', '-1', 'x']) assert.equal(parseRange('', '', bad), undefined, bad);
+  const now = 1_000_000_000;
+  const alert = parseRange('', '', 5);
+  assert.equal(evaluate(alert, 104, now, now, 100).fire, false);
+  assert.equal(evaluate(alert, 95, now, now, 100).fire, true);
+  assert.equal(evaluate(alert, 95, now, now, undefined).fire, false);
+  assert.equal(evaluate({ ...alert, inside: true }, 95, now, now, undefined).alert.inside, true);
+});
+
 test('fires once on entering, re-arms on leaving, ignores old prices', () => {
   const now = 1_000_000_000;
   let alert = { low: 10, high: 12 };

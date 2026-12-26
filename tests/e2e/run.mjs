@@ -234,6 +234,12 @@ try {
   })`);
   await popup.run(`void chrome.runtime.sendMessage({ type: 'list', market: 'vn' })`);
   await sleep(500);
+  // An "adjusted" record must go with its ticker.
+  await popup.run(`new Promise((resolve) => { indexedDB.open('vnstock').onsuccess = (e) => {
+    const tx = e.target.result.transaction('events', 'readwrite');
+    tx.objectStore('events').add({ symbol: 'FPT' });
+    tx.oncomplete = () => { e.target.result.close(); resolve(); };
+  }; })`);
   const started = Date.now();
   for (const symbol of ['FPT', 'SHS']) assert.equal((await send(popup, { type: 'remove', symbol })).ok, true);
   assert.ok(Date.now() - started < 3000, `two removals took ${Date.now() - started} ms while a download was running`);
@@ -242,12 +248,26 @@ try {
   const left = (await send(popup, { type: 'export' })).data;
   assert.deepEqual(left.watchlist.map((w) => w.symbol), ['VNM'], 'the late download does not bring rows back');
   assert.deepEqual([...new Set(left.prices.map((p) => p.symbol))], ['VNM'], 'history is deleted with the ticker');
+  assert.ok(left.events.every((e) => e.symbol !== 'FPT'), 'events are deleted with the ticker');
   await popup.goto(`${base}/popup.html`);
   await popup.until(`document.querySelectorAll('#list li').length === 1`);
   await popup.run(`document.querySelector('#list li .remove:not(.bell)').click()`);
   assert.equal(await popup.run(`document.querySelectorAll('#list li').length`), 0, 'row goes at once, no question');
   step('remove several in a row, without asking, history deleted');
   assert.equal((await send(popup, { type: 'add', market: 'vn', symbol: 'VNM' })).ok, true);
+
+  await popup.goto(`${base}/popup.html`);
+  await popup.until(`!!document.querySelector('#list li')`);
+  await popup.run(`document.querySelectorAll('#list li .bell')[1].click()`);
+  await popup.run(`(() => { const [qty, cost] = document.querySelectorAll('.alertform input'); qty.value = '10'; cost.value = '1'; document.querySelector('.alertform').requestSubmit(); })()`);
+  await popup.until(`/10 @ /.test(document.getElementById('list').textContent) && !document.querySelector('.alertform')`);
+  await popup.shot('holding');
+  const backup = (await send(popup, { type: 'export' })).data;
+  assert.deepEqual(backup.holdings, { VNM: { qty: 10, cost: 1 } });
+  await send(popup, { type: 'remove', symbol: 'VNM' });
+  assert.deepEqual((await send(popup, { type: 'import', backup })).data, { added: 1, skipped: 0 });
+  assert.deepEqual((await send(popup, { type: 'export' })).data.holdings, backup.holdings);
+  step('holding shows gain; backup restores it');
 
   const picks = await open(`${base}/detail.html#picks`, 1150, 700);
   await picks.until(`!document.getElementById('picks').hidden`);
@@ -274,7 +294,7 @@ try {
   // Crypto tab: live data from Coin Metrics.
   await popup.goto(`${base}/popup.html`);
   const tab = (page, index) => page.run(`document.querySelectorAll('#markets button')[${index}].click()`);
-  await popup.until(`document.querySelectorAll('#markets button').length === 3`);
+  await popup.until(`document.querySelectorAll('#markets button').length === 4`);
   await tab(popup, 2);
   await popup.until(`document.querySelectorAll('#ready button').length === 8`);
   await popup.shot('crypto-empty');
@@ -326,7 +346,7 @@ try {
 
   // International tab. No Tiingo key exists here, so Tiingo replies are stubbed in the service worker.
   await popup.goto(`${base}/popup.html`);
-  await popup.until(`document.querySelectorAll('#markets button').length === 3`);
+  await popup.until(`document.querySelectorAll('#markets button').length === 4`);
   await tab(popup, 1);
   await popup.until(`!!document.getElementById('apiKey')`);
   assert.equal((await send(popup, { type: 'add', market: 'us', symbol: 'AAPL' })).error, 'no-key');
@@ -336,7 +356,7 @@ try {
     const real = globalThis.fetch;
     globalThis.tiingoCalls = [];
     globalThis.fetch = async (url, options) => {
-      const u = new URL(url);
+      const u = new URL(url, location.href); // the browser fetches notification icons by relative path
       if (u.host !== 'api.tiingo.com') return real(url, options);
       globalThis.tiingoCalls.push({ url: String(url), auth: options.headers?.Authorization });
       const reply = (body) => new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
@@ -371,6 +391,19 @@ try {
   assert.ok(vnList.length > 3 && vnList.every((w) => !w.symbol.includes(':')), 'Vietnam list holds only bare tickers');
   step('Vietnam watchlist keeps its old keys beside the other markets');
 
+  await popup.goto(`${base}/popup.html`);
+  await popup.until(`document.querySelectorAll('#markets button').length === 4`);
+  await tab(popup, 3);
+  await popup.until(`document.querySelectorAll('#ready button').length === 8`);
+  for (const symbol of ['USD', 'XAU', 'KRW']) assert.equal((await send(popup, { type: 'add', market: 'fx', symbol })).ok, true, symbol);
+  await popup.goto(`${base}/popup.html`);
+  await popup.until(`document.querySelectorAll('#list li').length === 3`);
+  const rates = (await send(popup, { type: 'list', market: 'fx' })).data;
+  assert.ok(rates[0].quote.price > 10_000 && rates[1].quote.price > 50_000_000 && rates[2].quote.price < 100, JSON.stringify(rates.map((r) => r.quote.price)));
+  assert.ok(rates.every((r) => !r.stale && !r.noRecentTrade));
+  await popup.shot('fx');
+  step('currencies and gold in VND');
+
   const settings = await open(`${base}/detail.html#data`, 1000, 500);
   await settings.until(`!!document.getElementById('erase')`);
   await settings.run(`document.getElementById('erase').click(); document.getElementById('eraseYes').click()`);
@@ -388,7 +421,7 @@ try {
   await sleep(1000);
   const pub = await open(`chrome-extension://${shipped.id}/ui/popup.html`, 404, 600);
   await pub.until(`document.querySelectorAll('#ready button').length === 8`);
-  assert.equal(await pub.run(`document.getElementById('markets').hidden`), true, 'no tabs with one market');
+  assert.equal(await pub.run(`document.querySelectorAll('#markets button').length`), 2, 'coins and currencies only');
   assert.equal((await send(pub, { type: 'add', market: 'vn', symbol: 'FPT' })).error, 'invalid-symbol');
   assert.equal((await send(pub, { type: 'add', market: 'us', symbol: 'AAPL' })).error, 'invalid-symbol');
   assert.equal((await send(pub, { type: 'add', market: 'crypto', symbol: 'BTC' })).ok, true);
@@ -397,7 +430,7 @@ try {
   step('public build offers crypto only');
 
   const hosts = [...new Set([...requests].filter((u) => u.startsWith('http')).map((u) => new URL(u).host))].sort();
-  assert.ok(hosts.every((h) => ['iboard-api.ssi.com.vn', 'iboard-query.ssi.com.vn', 'services.entrade.com.vn', 'community-api.coinmetrics.io'].includes(h)), String(hosts));
+  assert.ok(hosts.every((h) => ['iboard-api.ssi.com.vn', 'iboard-query.ssi.com.vn', 'services.entrade.com.vn', 'community-api.coinmetrics.io', 'cdn.jsdelivr.net'].includes(h)), String(hosts));
   step(`network: only ${hosts.join(', ')}`);
 
   // Offline failures above are expected network errors; anything else is a bug.

@@ -3,6 +3,7 @@ import * as ssi from '../sources/ssi.js';
 import * as dnse from '../sources/dnse.js';
 import * as tiingo from '../sources/tiingo.js';
 import * as coinmetrics from '../sources/coinmetrics.js';
+import * as fxrates from '../sources/fxrates.js';
 import { isMarketOpen, lastCompleteDate, noRecentTrade } from './market-hours.js';
 import { LARGEST, POPULAR } from '../ui/tickers.js';
 
@@ -30,7 +31,7 @@ export const MARKETS = {
   },
   us: {
     id: 'us', sources: [tiingo], symbol: /^[A-Z]{1,5}(-[A-Z])?$/, epoch: Date.UTC(1990, 0, 1) / 1000,
-    // shortcut: fixed hourly refresh for the free plan's 50 requests/hour (about 20 symbols); batch quotes if lists grow.
+    // shortcut: fixed hourly refresh for the free plan's 50 requests/hour (about 15 symbols while alerts are on); batch quotes if lists grow.
     monthBars: 22, minRefresh: 60, popular: POPULAR.us, largest: LARGEST.us,
     isOpen(now = new Date()) {
       const ny = nyTime(now);
@@ -55,9 +56,17 @@ export const MARKETS = {
     lastComplete: (now = new Date()) => isoDay(new Date(now.getTime() - DAY_MS)),
     noRecentTrade: (barDate, now = new Date()) => since(barDate, now) > 2,
   },
+  // Currencies and metals priced in VND. `daily`: a rate has no trade time. `noHistory`: no suggestions.
+  fx: {
+    id: 'fx', sources: [fxrates], symbol: /^(?!VND)[A-Z]{3}$/, epoch: 0, daily: true, noHistory: true,
+    monthBars: 30, minRefresh: 60, popular: POPULAR.fx, largest: LARGEST.fx,
+    isOpen: () => true,
+    lastComplete: (now = new Date()) => isoDay(new Date(now.getTime() - DAY_MS)),
+    noRecentTrade: (barDate, now = new Date()) => since(barDate, now) > 3,
+  },
 };
 
-const PREFIX = { US: 'us', CRYPTO: 'crypto' };
+const PREFIX = { US: 'us', CRYPTO: 'crypto', FX: 'fx' };
 export const marketOf = (key) => MARKETS[PREFIX[String(key).split(':')[0]] ?? 'vn'];
 export const tickerOf = (key) => String(key).split(':').pop();
 export const keyOf = (market, ticker) => (market === 'vn' ? ticker : `${market.toUpperCase()}:${ticker}`);

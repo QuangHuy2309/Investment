@@ -1,19 +1,24 @@
-import { $, t, el, button, fmt, send, errorText, translate, currentMarket, marketTabs, credit } from './common.js';
+import { $, t, el, button, fmt, send, errorText, translate, locale, currentMarket, marketTabs, credit } from './common.js';
 import { keyCard } from './key.js';
 import { sparkline } from './charts.js';
 import { NAMES, POPULAR, LARGEST } from './tickers.js';
-import { tickerOf } from '../lib/markets.js';
+import { MARKETS, tickerOf } from '../lib/markets.js';
+import { gain } from '../lib/holdings.js';
 
 translate();
+const currency = new Intl.DisplayNames(locale, { type: 'currency' });
+NAMES.fx = Object.fromEntries(POPULAR.fx.map((code) => [code, currency.of(code)]));
 let market = await currentMarket();
 
 function setup() {
   marketTabs($('markets'), market, (id) => { market = id; setup(); render(); });
   $('tickerList').replaceChildren(...[...POPULAR[market]].sort().map((code) => new Option(NAMES[market]?.[code] ?? '', code)));
   $('symbol').placeholder = t(`symbolHint_${market}`);
-  $('symbol').maxLength = market === 'vn' ? 3 : market === 'us' ? 7 : 10;
-  $('advice').textContent = t(market === 'vn' ? 'advice' : 'adviceUsd');
-  $('links').querySelector('a').href = `detail.html?m=${market}#picks`;
+  $('symbol').maxLength = market === 'vn' ? 3 : market === 'us' ? 7 : market === 'fx' ? 3 : 10;
+  $('advice').textContent = t(market === 'vn' ? 'advice' : market === 'fx' ? 'adviceFx' : 'adviceUsd');
+  const picks = $('links').querySelector('a');
+  picks.href = `detail.html?m=${market}#picks`;
+  picks.hidden = Boolean(MARKETS[market].noHistory);
   credit($('credit'), market);
   $('error').textContent = '';
   $('list').replaceChildren();
@@ -73,8 +78,10 @@ function bell() {
   return svg;
 }
 
-const rangeText = ({ low, high }) => (low === null ? `≤ ${fmt.price(high)}` : high === null ? `≥ ${fmt.price(low)}`
-  : `${fmt.price(low)} – ${fmt.price(high)}`);
+const rangeText = ({ low, high, move }) => [
+  low === null ? high !== null && `≤ ${fmt.price(high)}` : high === null ? `≥ ${fmt.price(low)}` : `${fmt.price(low)} – ${fmt.price(high)}`,
+  move && `±${move}%`,
+].filter(Boolean).join(' · ');
 
 function showAlert(line, alert) {
   line.hidden = !alert;
@@ -84,38 +91,69 @@ function showAlert(line, alert) {
   line.textContent = `${t('alert')} ${rangeText(alert)} · ${state}`;
 }
 
-function alertForm(li, symbol, alert) {
+// A small form under a row. Clicking the same button again closes it; saving all boxes empty deletes.
+function openForm(li, { type, symbol, names, saved, help, remove: label }) {
   const open = li.querySelector('.alertform');
-  if (open) return void open.remove();
-  const field = (name, value) => {
-    const input = Object.assign(el('input', ''), { type: 'number', step: 'any', min: '0', name, value: value ?? '' });
-    return el('label', 'muted', t(name), input);
-  };
-  const from = field('alertFrom', alert?.low);
-  const to = field('alertTo', alert?.high);
-  const save = async (low, high) => {
-    const reply = await send({ type: 'setAlert', symbol, low, high });
+  const same = open?.dataset.kind === type;
+  const close = (form) => { form.nextSibling.remove(); form.remove(); };
+  if (open) close(open);
+  if (same) return;
+  const inputs = Object.entries(names).map(([name, key]) =>
+    Object.assign(el('input', ''), { type: 'number', step: 'any', min: '0', name, value: saved?.[name] ?? '', title: t(key) }));
+  const save = async (values) => {
+    const reply = await send({ type, symbol, ...Object.fromEntries(Object.keys(names).map((name, i) => [name, values[i]])) });
     showError(reply);
-    if (reply.ok) await render();
+    if (!reply.ok) return;
+    close(form);
+    await render();
   };
-  const form = el('form', 'alertform', from, to, el('button', 'primary', t('save')),
-    alert ? button('', t('alertDelete'), () => save('', '')) : null);
+  const form = el('form', 'alertform', ...inputs.map((input) => el('label', 'muted', input.title, input)),
+    el('button', 'primary', t('save')), saved ? button('', label, () => save(inputs.map(() => ''))) : null);
+  form.dataset.kind = type;
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    save(from.lastChild.value, to.lastChild.value);
+    save(inputs.map((input) => input.value));
   });
-  li.append(form, el('p', 'muted alerthelp', t(`alertHelp_${market}`)));
-  form.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); form.nextSibling.remove(); form.remove(); } });
-  from.lastChild.focus();
+  form.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); close(form); } });
+  li.append(form, el('p', 'muted alerthelp', help));
+  inputs[0].focus();
 }
 
-function row({ symbol, exchange, quote, stale, status, noRecentTrade, alert }) {
+function icon(d) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: 15, height: 15, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', d);
+  svg.append(path);
+  return svg;
+}
+const BELL = 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0';
+const WALLET = 'M3 7h16v13H3zM3 7l13-3v3M15 13.5h4';
+
+function rowButton(className, path, label, code, onClick) {
+  const node = button(className, '', onClick);
+  node.append(icon(path));
+  node.setAttribute('aria-label', `${label} ${code}`);
+  node.title = label;
+  return node;
+}
+
+function holdingLine(holding, price) {
+  if (!holding) return null;
+  let text = `${t('holding')} ${holding.qty} @ ${fmt.price(holding.cost)}`;
+  if (price === undefined) return el('div', 'alertline', text);
+  const { amount, ratio } = gain(holding, price);
+  const trend = amount > 0 ? 'up' : amount < 0 ? 'down' : 'flat';
+  return el('div', 'alertline', `${text} · `, el('span', `change ${trend}`, `${fmt.signed(amount)} (${fmt.percent(ratio)})`));
+}
+
+function row({ symbol, exchange, quote, stale, status, noRecentTrade, alert, holding }) {
   const li = el('li', stale ? 'stale' : '');
   li.dataset.key = symbol;
   const code = tickerOf(symbol);
-  const link = el('a', 'symbol', code);
-  link.href = `detail.html?s=${encodeURIComponent(symbol)}`;
-  link.target = '_blank';
+  const link = MARKETS[market].noHistory ? el('span', 'symbol', code)
+    : Object.assign(el('a', 'symbol', code), { href: `detail.html?s=${encodeURIComponent(symbol)}`, target: '_blank' });
   link.title = NAMES[market]?.[code] ?? t('details');
   const head = el('div', 'head', link, el('span', 'chip', exchange === 'unknown' ? NAMES[market]?.[code] ?? '' : exchange));
   const figures = el('div', 'figures');
@@ -126,24 +164,24 @@ function row({ symbol, exchange, quote, stale, status, noRecentTrade, alert }) {
       figures.append(el('span', `change ${trend}`, `${fmt.signed(quote.change)} (${fmt.percent(quote.changePct / 100)})`));
     }
   }
-  const ring = button('remove bell', '', () => {
-    const help = li.querySelector('.alerthelp');
-    help?.remove();
-    alertForm(li, symbol, alert);
-  });
-  ring.append(bell());
-  ring.setAttribute('aria-label', `${t('alert')} ${code}`);
-  ring.title = t('alert');
+  const ring = rowButton('remove bell', BELL, t('alert'), code, () => openForm(li, {
+    type: 'setAlert', symbol, saved: alert, help: t(`alertHelp_${market}`), remove: t('alertDelete'),
+    names: { low: 'alertFrom', high: 'alertTo', move: 'alertMove' },
+  }));
+  const wallet = rowButton('remove bell', WALLET, t('holding'), code, () => openForm(li, {
+    type: 'setHolding', symbol, saved: holding, help: t(`holdHelp_${market}`), remove: t('holdDelete'),
+    names: { qty: 'holdQty', cost: 'holdCost' },
+  }));
   const x = button('remove', '×', () => remove(li, symbol));
   x.setAttribute('aria-label', `${t('remove')} ${code}`);
-  head.append(figures, ring, x);
+  head.append(figures, ring, wallet, x);
 
   const flags = el('div', 'flags',
     status === 'unavailable' ? el('span', 'badge warn', `⚠ ${t('unavailable')}`) : null,
     noRecentTrade && status !== 'unavailable' ? el('span', 'badge warn', `⚠ ${t('noRecentTrade')}`) : null,
     stale && status === 'stale' ? el('span', 'badge warn', `⚠ ${t('stale')}`) : null);
   const meta = quote
-    ? `${t(market === 'crypto' ? 'latest' : 'delayed')} · ${quote.barTime ? fmt.time(quote.barTime) : fmt.date(quote.barDate)} · ${quote.source.toUpperCase()}`
+    ? `${t(market === 'crypto' ? 'latest' : market === 'fx' ? 'dailyRate' : 'delayed')} · ${quote.barTime ? fmt.time(quote.barTime) : fmt.date(quote.barDate)} · ${quote.source.toUpperCase()}`
     : t('noPrice');
   let mini = null;
   if (quote?.monthDates?.length > 1) {
@@ -156,22 +194,26 @@ function row({ symbol, exchange, quote, stale, status, noRecentTrade, alert }) {
   if (quote) metaLine.title = `${t('fetchedAt')} ${fmt.time(quote.fetchedAt)}`;
   const line = el('div', 'alertline');
   showAlert(line, alert);
-  li.append(...[head, mini, flags, metaLine, line].filter(Boolean));
+  li.append(...[head, mini, flags, metaLine, holdingLine(holding, quote?.price), line].filter(Boolean));
   return li;
 }
 
+// Stored prices show at once; the second request waits for the downloads.
 async function render() {
   const asked = market;
   await keyCard($('keyCard'), market, render);
-  const reply = await send({ type: 'list', market });
-  if (asked !== market) return; // the user switched tabs while this list was loading
-  $('loading').hidden = true;
-  if (!reply.ok) return showError(reply);
-  const items = reply.data.filter((w) => !removed.has(w.symbol));
-  $('list').replaceChildren(...items.map(row));
-  $('empty').hidden = items.length > 0;
-  if (items.length) $('ready').replaceChildren();
-  else offer();
+  for (const cached of [true, false]) {
+    const reply = await send({ type: 'list', market: asked, cached });
+    if (asked !== market) return; // the user switched tabs while this list was loading
+    $('loading').hidden = true;
+    if (!reply.ok) return showError(reply);
+    if ($('list').querySelector('.alertform')) return; // do not wipe what is being typed
+    const items = reply.data.filter((w) => !removed.has(w.symbol));
+    $('list').replaceChildren(...items.map(row));
+    $('empty').hidden = items.length > 0;
+    if (items.length) $('ready').replaceChildren();
+    else offer();
+  }
 }
 
 $('add').addEventListener('submit', async (event) => {

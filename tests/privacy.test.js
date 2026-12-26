@@ -6,7 +6,7 @@ import { join, relative } from 'node:path';
 
 const root = fileURLToPath(new URL('../extension/', import.meta.url));
 const HOSTS = ['https://iboard-api.ssi.com.vn', 'https://iboard-query.ssi.com.vn', 'https://services.entrade.com.vn',
-  'https://api.tiingo.com', 'https://community-api.coinmetrics.io'];
+  'https://api.tiingo.com', 'https://community-api.coinmetrics.io', 'https://cdn.jsdelivr.net'];
 // Plain links the user may click (credit and key pages). The CSP blocks requests to them.
 const LINKS = ['https://www.tiingo.com', 'https://coinmetrics.io', 'https://creativecommons.org'];
 const files = readdirSync(root, { recursive: true }).filter((f) => /\.(js|html|css|json)$/.test(f));

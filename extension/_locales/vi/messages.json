@@ -467,7 +467,7 @@
     "message": "Bảng gợi ý"
   },
   "zonesHow": {
-    "message": "Khoảng giá tham khảo (nghìn đồng). Mua: vùng giá thấp của 60 phiên gần nhất. Bán: giá giữa vùng mua cộng mức thay đổi thường gặp của giai đoạn này trong $p1$ năm ($p2$ đến $p3$). Đây không phải dự báo.",
+    "message": "Khoảng giá tham khảo (nghìn đồng). Mua: vùng giá thấp của 60 phiên gần nhất. Bán: giá giữa vùng mua cộng mức thay đổi thường gặp của giai đoạn này trong $p1$ năm ($p2$ đến $p3$). Đây không phải dự báo. Giai đoạn này được chọn vì đã tăng trong chính những năm đó, nên vùng bán có xu hướng cao hơn thực tế.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -577,7 +577,7 @@
     "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc gần 0 nghĩa là mùa vụ không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ). Đường vàng nét đứt: giá đầu kỳ. Số dưới tháng: khoảng giá tham khảo (đô la Mỹ), không phải dự báo. Xu hướng: giá so với trung bình 200 phiên (khoảng 10 tháng), không ảnh hưởng thứ hạng."
   },
   "zonesHowUsd": {
-    "message": "Khoảng giá tham khảo (đô la Mỹ). Mua: vùng giá thấp của 60 phiên gần nhất. Bán: giá giữa vùng mua cộng mức thay đổi thường gặp của giai đoạn này trong $p1$ năm ($p2$ đến $p3$). Đây không phải dự báo.",
+    "message": "Khoảng giá tham khảo (đô la Mỹ). Mua: vùng giá thấp của 60 phiên gần nhất. Bán: giá giữa vùng mua cộng mức thay đổi thường gặp của giai đoạn này trong $p1$ năm ($p2$ đến $p3$). Đây không phải dự báo. Giai đoạn này được chọn vì đã tăng trong chính những năm đó, nên vùng bán có xu hướng cao hơn thực tế.",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -609,10 +609,10 @@
     "message": "Xóa báo giá"
   },
   "alertHit": {
-    "message": "Giá vào khoảng"
+    "message": "Đạt điều kiện cảnh báo:"
   },
   "alertInside": {
-    "message": "đang trong khoảng"
+    "message": "đang đạt điều kiện"
   },
   "alertWatching": {
     "message": "đang theo dõi"
@@ -624,13 +624,13 @@
     "message": "Giá phải lớn hơn 0 và \"từ\" không cao hơn \"đến\"."
   },
   "alertHelp_vn": {
-    "message": "Đơn vị nghìn đồng. Kiểm tra mỗi 30 giây trong giờ giao dịch, khi trình duyệt đang mở. Có thể để trống một ô."
+    "message": "Đơn vị nghìn đồng. Biến động: phần trăm tăng hoặc giảm so với giá đóng cửa trước đó. Kiểm tra mỗi 30 giây trong giờ giao dịch, khi trình duyệt đang mở. Ô để trống được bỏ qua."
   },
   "alertHelp_us": {
-    "message": "Đơn vị đô la Mỹ. Gói Tiingo miễn phí giới hạn lượt gọi: mỗi báo giá thêm 90 giây chờ. Trình duyệt phải đang mở."
+    "message": "Đơn vị đô la Mỹ. Biến động: phần trăm so với giá đóng cửa trước đó. Gói miễn phí của Tiingo giới hạn số yêu cầu: mỗi cảnh báo quốc tế làm giãn thêm 3 phút giữa hai lần kiểm tra. Trình duyệt phải đang mở."
   },
   "alertHelp_crypto": {
-    "message": "Đơn vị đô la Mỹ. Kiểm tra mỗi 30 giây, khi trình duyệt đang mở. Giá cập nhật mỗi phút."
+    "message": "Đơn vị đô la Mỹ. Kiểm tra mỗi 30 giây, khi trình duyệt đang mở. Giá cập nhật mỗi phút. Biến động: phần trăm so với ngày trước đó."
   },
   "coffee": {
     "message": "☕ Mời tác giả ly cà phê"
@@ -640,5 +640,67 @@
   },
   "coffeeAlt": {
     "message": "Mã VietQR chuyển khoản tới Luong Quang Huy, Techcombank 2309 1999 09"
+  },
+  "alertMove": {
+    "message": "Biến động trong ngày (%)"
+  },
+  "holding": {
+    "message": "Đang giữ"
+  },
+  "holdQty": {
+    "message": "Số lượng"
+  },
+  "holdCost": {
+    "message": "Giá mua mỗi đơn vị"
+  },
+  "holdDelete": {
+    "message": "Xóa danh mục giữ"
+  },
+  "holdHelp_vn": {
+    "message": "Giá theo nghìn đồng, nên lãi lỗ cũng vậy. Chưa tính phí và thuế."
+  },
+  "holdHelp_us": {
+    "message": "Đơn vị đô la Mỹ. Chưa tính phí và thuế."
+  },
+  "holdHelp_crypto": {
+    "message": "Đơn vị đô la Mỹ. Chưa tính phí và thuế."
+  },
+  "import": {
+    "message": "Nhập bản sao lưu"
+  },
+  "imported": {
+    "message": "Đã thêm $p1$ mã, bỏ qua $p2$. Giá sẽ được tải lại.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "errorInvalidHolding": {
+    "message": "Nhập số lượng và giá, cả hai phải lớn hơn 0."
+  },
+  "errorInvalidBackup": {
+    "message": "Tệp này không phải bản sao lưu của tiện ích."
+  },
+  "market_fx": {
+    "message": "Ngoại tệ"
+  },
+  "symbolHint_fx": {
+    "message": "VD: USD, XAU (vàng)"
+  },
+  "adviceFx": {
+    "message": "Tỷ giá tham khảo theo đồng VN, cập nhật mỗi ngày. Vàng, bạc: giá thế giới quy đổi theo lượng, không phải giá SJC."
+  },
+  "dailyRate": {
+    "message": "Tỷ giá ngày"
+  },
+  "alertHelp_fx": {
+    "message": "Đơn vị đồng. Biến động: phần trăm so với ngày trước. Tỷ giá đổi mỗi ngày một lần. Trình duyệt phải đang mở."
+  },
+  "holdHelp_fx": {
+    "message": "Giá theo đồng cho một đơn vị; vàng, bạc tính theo lượng."
   }
 }

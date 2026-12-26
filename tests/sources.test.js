@@ -111,3 +111,25 @@ test('tiingo: key in the header only, adjusted prices, errors by status', async 
   answer({}, 429);
   await assert.rejects(tiingo.daily('AAPL', 0, 1), kind('rate-limit'));
 });
+
+test('fx rates: price in VND, gold per luong, missing days skipped', async () => {
+  const fx = await import('../extension/sources/fxrates.js');
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const day = url.match(/api@([^/]+)/)[1];
+    if (day === '2026-12-23') return { ok: false, status: 404 };
+    const date = day === 'latest' ? '2026-12-24' : day;
+    return { ok: true, json: async () => ({ date, vnd: { usd: 1 / 26000, xau: 1 / 100_000_000 } }) };
+  };
+  try {
+    const at = (date) => Date.parse(date) / 1000;
+    const usd = await fx.daily('USD', at('2026-12-22'), at('2026-12-24'));
+    assert.deepEqual(usd.map((b) => [b.date, Math.round(b.close)]), [['2026-12-22', 26000], ['2026-12-24', 26000]]);
+    const [gold] = await fx.intraday('XAU');
+    assert.ok(Math.abs(gold.close - 120_565_300) < 100, String(gold.close));
+    await assert.rejects(fx.intraday('ABC'), { kind: 'unknown-symbol' });
+    await assert.rejects(fx.intraday('VND'), { kind: 'unknown-symbol' });
+  } finally {
+    globalThis.fetch = original;
+  }
+});

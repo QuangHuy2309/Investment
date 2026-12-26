@@ -2,13 +2,15 @@ import { $, t, el, button, fmt, send, errorText, translate, currentMarket, marke
 import { keyCard } from './key.js';
 import { lineChart, monthBars, monthColumns, sparkline } from './charts.js';
 import { LARGEST, POPULAR, NAMES } from './tickers.js';
-import { marketOf, tickerOf, keyOf } from '../lib/markets.js';
+import { MARKETS, marketOf, tickerOf, keyOf } from '../lib/markets.js';
 import { ENABLED } from '../lib/edition.js';
 
 translate();
 const symbol = new URLSearchParams(location.search).get('s');
-const stockMarket = symbol && ENABLED.includes(marketOf(symbol).id) ? marketOf(symbol).id : null;
-const market = stockMarket ?? await currentMarket();
+// Currencies have no history, so they have no page here.
+const charted = ENABLED.filter((id) => !MARKETS[id].noHistory);
+const stockMarket = symbol && charted.includes(marketOf(symbol).id) ? marketOf(symbol).id : null;
+const market = stockMarket ?? await currentMarket(charted);
 const code = symbol ? tickerOf(symbol) : '';
 const usd = market !== 'vn';
 const RANGES = [['range1y', 365], ['range3y', 1096], ['range5y', 1827], ['rangeAll', Infinity]];
@@ -288,6 +290,24 @@ $('export').addEventListener('click', async () => {
   $('dataStatus').textContent = t('exported', reply.data.watchlist.length, reply.data.prices.length);
 });
 
+$('import').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', async () => {
+  const file = $('importFile').files[0];
+  $('importFile').value = ''; // choosing the same file again must work
+  if (!file) return;
+  let backup;
+  try {
+    const { watchlist, alerts, holdings } = JSON.parse(await file.text());
+    backup = { watchlist, alerts, holdings }; // prices stay behind: they are downloaded again
+  } catch {
+    return void ($('dataStatus').textContent = errorText('invalid-backup'));
+  }
+  const reply = await send({ type: 'import', backup });
+  if (!reply.ok) return void ($('dataStatus').textContent = errorText(reply.error));
+  $('dataStatus').textContent = t('imported', reply.data.added, reply.data.skipped);
+  await header();
+});
+
 $('erase').addEventListener('click', () => { $('eraseConfirm').hidden = false; $('eraseNo').focus(); });
 $('eraseNo').addEventListener('click', () => { $('eraseConfirm').hidden = true; });
 $('eraseYes').addEventListener('click', async () => {
@@ -301,7 +321,7 @@ $('eraseYes').addEventListener('click', async () => {
   }
 });
 
-marketTabs($('markets'), market, (id) => { location.href = `detail.html?m=${id}#picks`; });
+marketTabs($('markets'), market, (id) => { location.href = `detail.html?m=${id}#picks`; }, charted);
 $('priceTitle').textContent = t(usd ? 'priceTitleUsd' : 'priceTitle');
 $('picksHint').textContent = t({ vn: 'picksHint', us: 'picksHintUsd', crypto: 'picksHintCrypto' }[market]);
 $('privacy').textContent = t(`privacy_${market}`);
