@@ -631,5 +631,14 @@
   },
   "alertHelp_crypto": {
     "message": "In US dollars. Checked every 30 seconds while the browser runs. The price updates every minute."
+  },
+  "coffee": {
+    "message": "☕ Buy me a coffee"
+  },
+  "coffeeText": {
+    "message": "If this extension saves you time, you can support it by scanning this VietQR code with any Vietnamese banking app."
+  },
+  "coffeeAlt": {
+    "message": "VietQR code for a bank transfer to Luong Quang Huy, Techcombank 2309 1999 09"
   }
 }

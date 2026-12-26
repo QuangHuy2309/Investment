@@ -184,3 +184,9 @@ details > summary { cursor: pointer; font-weight: 500; }
 .head .chip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .change, .price { white-space: nowrap; }
 .figures { gap: 6px; }
+
+/* support the author */
+.coffee { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.coffee summary { width: fit-content; color: var(--accent); }
+.coffee p { margin: 8px 0; }
+.coffee img { display: block; margin: 0 auto; height: auto; border-radius: 12px; background: #fff; }

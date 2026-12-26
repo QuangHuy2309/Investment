@@ -48,6 +48,12 @@ export function credit(node, market) {
 export function translate(root = document) {
   document.documentElement.lang = locale;
   for (const node of root.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
+  const qr = document.querySelector('.coffee img');
+  if (qr) {
+    qr.alt = t('coffeeAlt');
+    // The popup is short: bring the opened code into sight.
+    qr.parentElement.addEventListener('toggle', (e) => e.target.open && qr.scrollIntoView({ block: 'nearest' }));
+  }
   const picker = $('lang');
   picker.setAttribute('aria-label', t('language'));
   picker.replaceChildren(...Object.entries(LANGUAGES).map(([code, name]) => new Option(name, code, false, code === locale)));

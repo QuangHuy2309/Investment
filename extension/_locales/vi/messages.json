@@ -631,5 +631,14 @@
   },
   "alertHelp_crypto": {
     "message": "Đơn vị đô la Mỹ. Kiểm tra mỗi 30 giây, khi trình duyệt đang mở. Giá cập nhật mỗi phút."
+  },
+  "coffee": {
+    "message": "☕ Mời tác giả ly cà phê"
+  },
+  "coffeeText": {
+    "message": "Nếu tiện ích giúp bạn tiết kiệm thời gian, bạn có thể ủng hộ bằng cách quét mã VietQR này bằng ứng dụng ngân hàng bất kỳ."
+  },
+  "coffeeAlt": {
+    "message": "Mã VietQR chuyển khoản tới Luong Quang Huy, Techcombank 2309 1999 09"
   }
 }

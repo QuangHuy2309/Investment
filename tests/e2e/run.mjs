@@ -114,6 +114,18 @@ try {
   await popup.shot('popup');
   step('popup shows price, change and source');
 
+  assert.equal(await popup.run(`document.querySelector('.coffee img').checkVisibility()`), false, 'QR hidden until opened');
+  await popup.run(`document.querySelector('.coffee summary').click()`);
+  await popup.until(`document.querySelector('.coffee img').naturalWidth > 0`);
+  assert.ok(await popup.run(`document.querySelector('.coffee img').alt.includes('VietQR')`), 'QR has a description');
+  await popup.until(`document.querySelector('.coffee img').getBoundingClientRect().bottom <= innerHeight + 1`);
+  const tall = await open(`${base}/popup.html`, 404, 1000);
+  await tall.run(`document.querySelector('.coffee summary').click()`);
+  await tall.until(`document.querySelector('.coffee img').naturalWidth > 0`);
+  await tall.shot('coffee');
+  await popup.run(`document.querySelector('.coffee summary').click()`);
+  step('buy me a coffee opens the QR');
+
   const other = lang === 'vi' ? 'en' : 'vi';
   const heading = () => popup.run(`document.querySelector('h1').textContent`);
   const before = await heading();
