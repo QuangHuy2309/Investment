@@ -108,6 +108,24 @@ try {
   await popup.until(`!document.getElementById('empty').hidden`);
   step('empty watchlist');
 
+  // US stocks start hidden; ticking them asks for a key before anything is turned on.
+  await popup.until(`document.querySelectorAll('#markets button').length === 4`);
+  const usSettings = await open(`${base}/detail.html#settings`, 1000, 700);
+  await usSettings.until(`document.querySelectorAll('#sections input').length === 5`);
+  const usBox = `document.querySelector('#sections input[value=us]')`;
+  assert.equal(await usSettings.run(`${usBox}.checked`), false, 'US is off by default');
+  await usSettings.run(`${usBox}.click()`);
+  await usSettings.until(`!!document.getElementById('apiKey')`);
+  assert.equal(await usSettings.run(`${usBox}.checked`), false, 'not ticked until a key is saved');
+  await usSettings.shot('us-key');
+  await usSettings.run(`document.getElementById('apiKey').value = '${'k'.repeat(40)}'; document.querySelector('#usKey form').requestSubmit()`);
+  await usSettings.until(`${usBox}.checked && !document.getElementById('apiKey') && chrome.storage.local.get('hiddenSections').then(({ hiddenSections }) => hiddenSections?.length === 0)`);
+  // The rest of the run adds the key from the US tab, so take this one away again.
+  assert.equal((await send(usSettings, { type: 'setKey', key: '' })).ok, true);
+  await popup.goto(`${base}/popup.html`);
+  await popup.until(`document.querySelectorAll('#markets button').length === 5`);
+  step('US stocks: hidden by default, turned on with a key');
+
   for (const symbol of ['FPT', 'SHS', 'VNM']) assert.equal((await send(popup, { type: 'add', market: 'vn', symbol })).ok, true, symbol);
   assert.equal((await send(popup, { type: 'add', market: 'vn', symbol: 'ZZZ' })).error, 'unknown-symbol');
   assert.equal((await send(popup, { type: 'add', market: 'vn', symbol: 'FPT' })).error, 'duplicate');
@@ -500,6 +518,7 @@ try {
   assert.equal((await send(settings, { type: 'list', market: 'vn' })).data.length, 0);
   assert.equal((await send(settings, { type: 'export' })).data.prices.length, 0);
   assert.equal((await send(settings, { type: 'keyStatus' })).data.saved, false, 'erase removes the key');
+  assert.equal(await settings.run(`document.querySelector('#sections input[value=us]').checked`), false, 'sections are back to default');
   step('erase all leaves nothing');
 
   // The public build: permitted sources only, whatever a page asks for.

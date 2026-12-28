@@ -189,10 +189,11 @@ h2.sub { margin: 20px 0 8px; }
 .meta { flex: 1; min-width: 0; font-size: 11px; line-height: 1.4; }
 .end { flex: none; display: grid; justify-items: end; align-items: center; }
 .end > * { grid-area: 1 / 1; transition: opacity 120ms ease-out; }
-.move { font-size: 11px; white-space: nowrap; }
+/* Faded, it still paints above the buttons, so it must not take the pointer. */
+.move { font-size: 11px; white-space: nowrap; pointer-events: none; }
 .acts { display: flex; opacity: 0; }
 /* The buttons touch and fill the line's height, so a near miss still lands on one. */
-.acts .remove { width: 32px; height: 32px; }
+.acts .remove { width: 40px; height: 36px; }
 li:hover .acts, li:focus-within .acts { opacity: 1; }
 li:hover .move, li:focus-within .move { opacity: 0; }
 @media (hover: none) { .acts { opacity: 1; } .move { display: none; } }
