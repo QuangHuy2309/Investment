@@ -635,6 +635,9 @@
   "alertHelp_crypto": {
     "message": "In {unit}. Checked every 30 seconds while the browser runs. The price updates every minute. Move: percent from the previous day."
   },
+  "feedback": {
+    "message": "Questions or feedback? Email"
+  },
   "coffee": {
     "message": "☕ Buy me a coffee"
   },

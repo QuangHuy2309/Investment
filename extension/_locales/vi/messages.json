@@ -635,6 +635,9 @@
   "alertHelp_crypto": {
     "message": "Đơn vị {unit}. Kiểm tra mỗi 30 giây, khi trình duyệt đang mở. Giá cập nhật mỗi phút. Biến động: phần trăm so với ngày trước đó."
   },
+  "feedback": {
+    "message": "Câu hỏi hoặc góp ý? Gửi email tới"
+  },
   "coffee": {
     "message": "☕ Mời tác giả ly cà phê"
   },
