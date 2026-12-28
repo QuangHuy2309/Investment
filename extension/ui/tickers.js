@@ -1,5 +1,6 @@
 // Ready lists offered in the pickers. Any other symbol can still be typed.
 import { CODES as GOLD } from '../sources/vangtoday.js';
+import { GOODS } from '../sources/worldbank.js';
 const words = (s) => s.split(' ');
 
 export const NAMES = {
@@ -21,6 +22,7 @@ export const LARGEST = {
   us: Object.keys(NAMES.us).slice(0, 10),
   crypto: words('BTC ETH XRP BNB SOL DOGE ADA TRX LINK AVAX'),
   fx: [...GOLD, ...words('USD XAU EUR JPY KRW CNY THB GBP AUD SGD')],
+  commodity: Object.keys(GOODS).slice(0, 10),
 };
 
 export const POPULAR = {
@@ -28,4 +30,5 @@ export const POPULAR = {
   us: Object.keys(NAMES.us),
   crypto: Object.keys(NAMES.crypto),
   fx: [...LARGEST.fx, ...words('TWD HKD CHF CAD XAG')],
+  commodity: Object.keys(GOODS),
 };

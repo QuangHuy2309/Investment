@@ -6,9 +6,10 @@ import { join, relative } from 'node:path';
 
 const root = fileURLToPath(new URL('../extension/', import.meta.url));
 const HOSTS = ['https://iboard-api.ssi.com.vn', 'https://iboard-query.ssi.com.vn', 'https://services.entrade.com.vn',
-  'https://api.tiingo.com', 'https://community-api.coinmetrics.io', 'https://cdn.jsdelivr.net', 'https://vang.today'];
+  'https://api.tiingo.com', 'https://community-api.coinmetrics.io', 'https://cdn.jsdelivr.net', 'https://vang.today',
+  'https://www.worldbank.org', 'https://thedocs.worldbank.org'];
 // Plain links the user may click (credit and key pages). The CSP blocks requests to them.
-const LINKS = ['https://www.tiingo.com', 'https://coinmetrics.io', 'https://creativecommons.org'];
+const LINKS = ['https://www.tiingo.com', 'https://coinmetrics.io', 'https://creativecommons.org', 'https://datacatalog.worldbank.org'];
 const files = readdirSync(root, { recursive: true }).filter((f) => /\.(js|html|css|json)$/.test(f));
 const read = (f) => readFileSync(join(root, f), 'utf8');
 
@@ -36,7 +37,8 @@ test('the API key is never exported or sent back to a page', () => {
   const background = read('background.js');
   const exported = background.slice(background.indexOf('async export()'), background.indexOf('async eraseAll()'));
   assert.doesNotMatch(exported, /tiingoKey/);
-  assert.equal(background.match(/tiingoKey/g).length, 4); // remove, set, and the two parts of the saved check
+  assert.match(background, /tiingoKey: await seal\(value\)/); // stored encrypted only
+  assert.doesNotMatch(background, /tiingoKey: value\b/);
   assert.match(background, /return \{ saved: Boolean\(\(await chrome\.storage\.local\.get\('tiingoKey'\)\)\.tiingoKey\) \};/);
   assert.doesNotMatch(background + read(join('sources', 'tiingo.js')), /console\./);
 });

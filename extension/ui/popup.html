@@ -8,7 +8,7 @@
   <header>
     <img src="../icons/icon48.png" alt="" width="24" height="24">
     <h1 data-i18n="appName"></h1>
-    <span class="links" id="links"><a href="detail.html#picks" target="_blank" data-i18n="picksLink"></a> <a href="detail.html#data" target="_blank" data-i18n="dataLink"></a></span>
+    <a id="gear" class="iconlink" href="detail.html#settings" target="_blank"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></a>
   </header>
   <div id="markets" class="segmented tabs" role="group"></div>
   <section id="keyCard" class="keycard" hidden></section>
@@ -23,18 +23,11 @@
   <p id="empty" class="empty" data-i18n="empty" hidden></p>
   <div id="ready" class="chips"></div>
   <ul id="list"></ul>
-  <p id="credit" class="note"></p>
+  <p class="after"><a id="picksLink" target="_blank" data-i18n="picksLink"></a></p>
   <footer>
-    <p class="note" id="advice"></p>
-    <select id="unit"></select>
-    <select id="lang"></select>
+    <p id="refresh" class="note"></p>
+    <p class="note"><span id="advice"></span> <span id="credit"></span></p>
   </footer>
-  <p class="note"><span data-i18n="feedback"></span> <a href="mailto:lqhuy2309@gmail.com" target="_blank">lqhuy2309@gmail.com</a></p>
-  <details class="coffee">
-    <summary data-i18n="coffee"></summary>
-    <p class="muted" data-i18n="coffeeText"></p>
-    <img src="coffee-qr.png" width="200" alt="">
-  </details>
   <script type="module" src="popup.js"></script>
 </body>
 </html>

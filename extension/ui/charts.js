@@ -34,13 +34,15 @@ function niceTicks(min, max, count = 4) {
   return ticks;
 }
 
-export function lineChart(host, rows, label) {
-  const H = 260, left = 48, right = 8, top = 10, bottom = 24;
+export function lineChart(host, rows, label, day = fmt.date) {
+  const H = 260, right = 8, top = 10, bottom = 24;
   const { root, tip, show, W } = frame(host, H, label);
   const every = Math.max(1, Math.ceil(rows.length / 700));
   const points = rows.filter((_, i) => i % every === 0 || i === rows.length - 1);
   const closes = points.map((r) => r.close);
   const ticks = niceTicks(Math.min(...closes), Math.max(...closes));
+  // Room for the longest price: VND per tonne runs to ten characters and more.
+  const left = Math.max(48, 10 + 6.5 * Math.max(...ticks.map((v) => fmt.price(v).length)));
   const x = (i) => left + (i / Math.max(points.length - 1, 1)) * (W - left - right);
   const y = (v) => top + (1 - (v - ticks[0]) / (ticks.at(-1) - ticks[0] || 1)) * (H - top - bottom);
 
@@ -49,7 +51,7 @@ export function lineChart(host, rows, label) {
       svg('text', { x: left - 6, y: y(v) + 4, 'text-anchor': 'end' }, fmt.price(v)));
   }
   for (const [i, anchor] of [[0, 'start'], [Math.floor((points.length - 1) / 2), 'middle'], [points.length - 1, 'end']]) {
-    root.append(svg('text', { x: x(i), y: H - 6, 'text-anchor': anchor }, fmt.date(points[i].date)));
+    root.append(svg('text', { x: x(i), y: H - 6, 'text-anchor': anchor }, day(points[i].date)));
   }
   root.append(svg('path', { class: 'line', d: points.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(r.close).toFixed(1)}`).join('') }));
   const cross = svg('line', { class: 'cross', y1: top, y2: H - bottom, visibility: 'hidden' });
@@ -63,7 +65,7 @@ export function lineChart(host, rows, label) {
       for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
       node.setAttribute('visibility', 'visible');
     }
-    show(x(i), `${fmt.date(points[i].date)}: ${fmt.price(points[i].close)}`);
+    show(x(i), `${day(points[i].date)}: ${fmt.price(points[i].close)}`);
   });
   root.addEventListener('pointerleave', () => {
     tip.hidden = true;
@@ -103,13 +105,14 @@ function small(W, H, label) {
 }
 
 // About one month of closes, with a column per calendar month so the dates can be read off.
-export function sparkline(closes, dates, label) {
-  const W = 120, H = 40, plot = 28;
+// `compact` drops the month columns, for rows that have no room to read them.
+export function sparkline(closes, dates, label, compact = false) {
+  const W = compact ? 64 : 120, H = compact ? 24 : 40, plot = compact ? 24 : 28;
   const min = Math.min(...closes), span = Math.max(...closes) - min || 1;
   const x = (i) => 2 + (i / (closes.length - 1)) * (W - 4);
   const root = small(W, H, label);
   const starts = dates.flatMap((d, i) => (i === 0 || d.slice(0, 7) !== dates[i - 1].slice(0, 7) ? [i] : []));
-  starts.forEach((from, n) => {
+  if (!compact) starts.forEach((from, n) => {
     const left = n ? x(from - 0.5) : 0, right = n + 1 < starts.length ? x(starts[n + 1] - 0.5) : W;
     if (n) root.append(svg('line', { x1: left, x2: left, y1: 0, y2: H, class: 'grid' }));
     const month = Number(dates[from].slice(5, 7));

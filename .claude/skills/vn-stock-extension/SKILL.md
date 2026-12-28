@@ -55,4 +55,4 @@ Source of truth: `specs/001-stock-tracker-advisor/spec.md`. Read it first. Do no
 ## Markets (feature 002)
 
 - Instrument keys: `FPT` (vn), `US:AAPL`, `CRYPTO:BTC`; per-market rules live in `extension/lib/markets.js`.
-- Public build (`node scripts/package.mjs`) ships only markets with a permitting data licence: currently crypto (Coin Metrics, CC BY-NC 4.0, keep it free). Do not add SSI, DNSE or Tiingo to it without written permission.
+- Public build (`node scripts/package.mjs`) ships only markets with a permitting data licence: crypto (Coin Metrics, CC BY-NC 4.0, keep it free), currencies (CC0) and commodities (World Bank, CC BY 4.0, credit it). Do not add SSI, DNSE or Tiingo to it without written permission.

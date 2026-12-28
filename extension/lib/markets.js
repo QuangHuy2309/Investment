@@ -5,6 +5,7 @@ import * as tiingo from '../sources/tiingo.js';
 import * as coinmetrics from '../sources/coinmetrics.js';
 import * as fxrates from '../sources/fxrates.js';
 import * as vangtoday from '../sources/vangtoday.js';
+import * as worldbank from '../sources/worldbank.js';
 import { isMarketOpen, lastCompleteDate, noRecentTrade } from './market-hours.js';
 import { LARGEST, POPULAR } from '../ui/tickers.js';
 
@@ -53,7 +54,7 @@ export const MARKETS = {
   crypto: {
     id: 'crypto', sources: [coinmetrics], symbol: /^[A-Z0-9]{2,10}$/, epoch: Date.UTC(2010, 0, 1) / 1000,
     monthBars: 30, minRefresh: 0, popular: POPULAR.crypto, largest: LARGEST.crypto,
-    isOpen: () => true,
+    isOpen: () => true, alwaysOpen: true,
     lastComplete: (now = new Date()) => isoDay(new Date(now.getTime() - DAY_MS)),
     noRecentTrade: (barDate, now = new Date()) => since(barDate, now) > 2,
   },
@@ -65,9 +66,25 @@ export const MARKETS = {
     lastComplete: (now = new Date()) => isoDay(new Date(now.getTime() - DAY_MS)),
     noRecentTrade: (barDate, now = new Date()) => since(barDate, now) > 3,
   },
+  // Monthly averages: one row per month, published early in the next month.
+  commodity: {
+    id: 'commodity', sources: [worldbank], symbol: /^[A-Z][A-Z_]{2,15}$/, epoch: Date.UTC(1960, 0, 1) / 1000,
+    daily: true, monthly: true, alwaysOpen: true,
+    monthBars: 12, quoteDays: 400, minRefresh: 1440, deadDays: 100, alertEveryMs: 6 * 3600_000,
+    // Sizes the suggestion reads in rows: months here, sessions elsewhere.
+    season: { zoneRows: 12, trendRows: 10 },
+    popular: POPULAR.commodity, largest: LARGEST.commodity,
+    isOpen: () => true,
+    lastComplete: (now = new Date()) => isoDay(new Date(now.getTime() - DAY_MS)),
+    noRecentTrade: (barDate, now = new Date()) => since(barDate, now) > 75,
+  },
 };
 
-const PREFIX = { US: 'us', CRYPTO: 'crypto', FX: 'fx' };
-export const marketOf = (key) => MARKETS[PREFIX[String(key).split(':')[0]] ?? 'vn'];
+const PREFIX = { US: 'us', CRYPTO: 'crypto', FX: 'fx', COMMODITY: 'commodity' };
+// Own keys only: an imported symbol such as "constructor:X" must not reach Object's properties.
+export const marketOf = (key) => {
+  const prefix = String(key).split(':')[0];
+  return MARKETS[Object.hasOwn(PREFIX, prefix) ? PREFIX[prefix] : 'vn'];
+};
 export const tickerOf = (key) => String(key).split(':').pop();
 export const keyOf = (market, ticker) => (market === 'vn' ? ticker : `${market.toUpperCase()}:${ticker}`);

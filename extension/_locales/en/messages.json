@@ -490,16 +490,16 @@
     "message": "200-day trend: compares the latest close with the average close of the last 200 sessions (about 10 months). Above: the longer-term direction is up. Below: it is down, so the seasonal rise may not happen. Context only; it does not change the buy or sell months or the ranking."
   },
   "markets": {
-    "message": "Market"
+    "message": "Sections"
   },
   "market_vn": {
-    "message": "Vietnam"
+    "message": "Vietnam Stocks"
   },
   "market_us": {
-    "message": "International"
+    "message": "US Stocks"
   },
   "market_crypto": {
-    "message": "Crypto"
+    "message": "Cryptocurrencies"
   },
   "symbolHint_vn": {
     "message": "e.g. FPT"
@@ -656,12 +656,6 @@
   "holdQty": {
     "message": "Quantity"
   },
-  "holdCost": {
-    "message": "Price paid each"
-  },
-  "holdDelete": {
-    "message": "Delete holding"
-  },
   "holdHelp_vn": {
     "message": "Price in {unit}, so gain and loss are too. Fees and tax are not counted."
   },
@@ -685,14 +679,11 @@
       }
     }
   },
-  "errorInvalidHolding": {
-    "message": "Enter a quantity and a price, both above zero."
-  },
   "errorInvalidBackup": {
     "message": "This file is not a backup of this extension."
   },
   "market_fx": {
-    "message": "Currencies"
+    "message": "Currencies & Gold"
   },
   "symbolHint_fx": {
     "message": "e.g. USD, SJC (gold)"
@@ -737,5 +728,356 @@
         "content": "$1"
       }
     }
+  },
+  "market_commodity": {
+    "message": "Commodities"
+  },
+  "settingsLink": {
+    "message": "Settings"
+  },
+  "settingsTitle": {
+    "message": "Sections shown"
+  },
+  "settingsHint": {
+    "message": "Tick the sections you want. At least one stays shown. A hidden section downloads no prices and raises no alerts; its list is kept."
+  },
+  "sectionPaused": {
+    "message": "Price alerts in $p1$ are paused while it is hidden.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "per_kg": {
+    "message": "kg"
+  },
+  "per_mt": {
+    "message": "tonne"
+  },
+  "per_bbl": {
+    "message": "barrel"
+  },
+  "per_mmbtu": {
+    "message": "mmbtu"
+  },
+  "per_dmtu": {
+    "message": "dmtu"
+  },
+  "per_toz": {
+    "message": "troy oz"
+  },
+  "good_COFFEE_ROBUSTA": {
+    "message": "Coffee, Robusta"
+  },
+  "good_COFFEE_ARABICA": {
+    "message": "Coffee, Arabica"
+  },
+  "good_RICE_VN": {
+    "message": "Rice, Vietnam 5%"
+  },
+  "good_RICE_THAI": {
+    "message": "Rice, Thai 5%"
+  },
+  "good_OIL_BRENT": {
+    "message": "Crude oil, Brent"
+  },
+  "good_OIL_WTI": {
+    "message": "Crude oil, WTI"
+  },
+  "good_COPPER": {
+    "message": "Copper"
+  },
+  "good_SOYBEANS": {
+    "message": "Soybeans"
+  },
+  "good_RUBBER": {
+    "message": "Rubber, TSR20"
+  },
+  "good_MAIZE": {
+    "message": "Maize"
+  },
+  "good_SUGAR": {
+    "message": "Sugar, world"
+  },
+  "good_WHEAT": {
+    "message": "Wheat, US HRW"
+  },
+  "good_COCOA": {
+    "message": "Cocoa"
+  },
+  "good_COTTON": {
+    "message": "Cotton"
+  },
+  "good_PALM_OIL": {
+    "message": "Palm oil"
+  },
+  "good_SOYBEAN_OIL": {
+    "message": "Soybean oil"
+  },
+  "good_SOYBEAN_MEAL": {
+    "message": "Soybean meal"
+  },
+  "good_GAS_US": {
+    "message": "Natural gas, US"
+  },
+  "good_COAL": {
+    "message": "Coal, Australian"
+  },
+  "good_ALUMINUM": {
+    "message": "Aluminium"
+  },
+  "good_IRON_ORE": {
+    "message": "Iron ore"
+  },
+  "good_NICKEL": {
+    "message": "Nickel"
+  },
+  "good_ZINC": {
+    "message": "Zinc"
+  },
+  "good_TIN": {
+    "message": "Tin"
+  },
+  "good_LEAD": {
+    "message": "Lead"
+  },
+  "good_PLATINUM": {
+    "message": "Platinum"
+  },
+  "symbolHint_commodity": {
+    "message": "e.g. Coffee, or its code"
+  },
+  "adviceCommodity": {
+    "message": "World Bank monthly average, not a trading price. Not financial advice."
+  },
+  "monthlyAverage": {
+    "message": "Monthly average"
+  },
+  "yearMove": {
+    "message": "12 months $p1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "alertHelp_commodity": {
+    "message": "In {unit}. The price changes once a month, so an alert can only react to a new monthly figure. Move: percent from the previous month."
+  },
+  "holdHelp_commodity": {
+    "message": "Price in {unit} for the unit shown. Fees and tax are not counted."
+  },
+  "privacy_commodity": {
+    "message": "Only the World Bank is called, for one public file holding every commodity; your list is not sent."
+  },
+  "creditCommodity": {
+    "message": "Data:"
+  },
+  "picksHintCommodity": {
+    "message": "Ranked by how far the back-test beat buying in any month. Zero or below means timing added nothing. The top row may be there by luck. Underlined numbers: buy month (green) and sell month (red). Dashed amber line: price at the start of the period. Numbers under a month: reference price range ({unit} per unit of the good), not a forecast. Trend: price against its 10-month average; it does not affect the ranking."
+  },
+  "priceTitleCommodity": {
+    "message": "Monthly average price ($p1$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "spanMonths": {
+    "message": "$p1$ – $p2$ ($p3$ years, $p4$ months)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "revised": {
+    "message": "The source revised past values from $p1$ ($p2$ → $p3$). History was reloaded.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "recentMonths": {
+    "message": "Last 30 months"
+  },
+  "refreshTitle": {
+    "message": "How often prices update"
+  },
+  "refreshHint": {
+    "message": "The browser must be running. Opening the extension also fetches prices that are due."
+  },
+  "refresh_vn": {
+    "message": "Prices every 5 minutes in trading hours, delayed by the source. Alerts checked every 30 seconds."
+  },
+  "refresh_us": {
+    "message": "Prices every 60 minutes in US trading hours. Alerts: 3 minutes between checks for each US alert you have."
+  },
+  "refresh_crypto": {
+    "message": "Prices every 5 minutes, day and night. Alerts checked every 30 seconds."
+  },
+  "refresh_fx": {
+    "message": "Prices every 60 minutes. Currencies and world gold change once a day; SJC gold about every 5 minutes. Alerts checked every 30 seconds."
+  },
+  "refresh_commodity": {
+    "message": "Monthly average, published early next month and looked for once a day. Alerts checked every 6 hours."
+  },
+  "col_average": {
+    "message": "Average"
+  },
+  "col_recent12": {
+    "message": "Last 12 months"
+  },
+  "zonesHowMonthly": {
+    "message": "Reference price ranges ({unit}). Buy: the cheaper part of the last 12 monthly averages. Sell: the middle of the buy range moved by what this window usually did in $p1$ years ($p2$ to $p3$). This is not a forecast. The window was chosen because it rose in these same years, so the sell range leans high.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "trendHowMonthly": {
+    "message": "Trend: compares the latest monthly average with the average of the last 10 months. Context only."
+  },
+  "trendMonthly_above": {
+    "message": "Price is above its 10-month average."
+  },
+  "trendMonthly_below": {
+    "message": "Price is below its 10-month average."
+  },
+  "shortMonthly_above": {
+    "message": "Above 10-month"
+  },
+  "shortMonthly_below": {
+    "message": "Below 10-month"
+  },
+  "tab_vn": {
+    "message": "Vietnam"
+  },
+  "tab_us": {
+    "message": "US"
+  },
+  "tab_crypto": {
+    "message": "Crypto"
+  },
+  "tab_fx": {
+    "message": "FX & Gold"
+  },
+  "tab_commodity": {
+    "message": "Goods"
+  },
+  "howTitle": {
+    "message": "How this is worked out"
+  },
+  "howRanking": {
+    "message": "How to read this table"
+  },
+  "preferences": {
+    "message": "Language and currency"
+  },
+  "copyCode": {
+    "message": "Copy code"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "codesTitle": {
+    "message": "Commodity codes"
+  },
+  "codes_mxv": {
+    "message": "MXV codes (as on HCT)"
+  },
+  "codesPro_mxv": {
+    "message": "Good: matches the price board of Vietnamese brokers such as HCT. ZCE is corn."
+  },
+  "codesCon_mxv": {
+    "message": "Not so good: foreign sites may not find it. No code for energy, rice, coal, nickel, zinc, tin or lead."
+  },
+  "codes_intl": {
+    "message": "International exchange codes"
+  },
+  "codesPro_intl": {
+    "message": "Good: easy to find on foreign sites, includes oil and gas. ZC is corn."
+  },
+  "codesCon_intl": {
+    "message": "Not so good: differs from the codes on HCT. No code for rice, coal, nickel, zinc, tin or lead."
+  },
+  "codesHint": {
+    "message": "A code is for looking a good up elsewhere. The price here stays the World Bank monthly average, not the price of that contract."
+  },
+  "allUp": {
+    "message": "All 12 months usually rose, so no month stands out for buying or selling."
+  },
+  "allUpShort": {
+    "message": "Rose all 12 months"
+  },
+  "trade_buy": {
+    "message": "Buy"
+  },
+  "trade_sell": {
+    "message": "Sell"
+  },
+  "trade_bonus": {
+    "message": "Bonus shares"
+  },
+  "trade_dividend": {
+    "message": "Cash dividend"
+  },
+  "tradeType": {
+    "message": "Type"
+  },
+  "tradeDate": {
+    "message": "Date"
+  },
+  "tradePrice": {
+    "message": "Price each"
+  },
+  "tradeAmount": {
+    "message": "Amount received"
+  },
+  "tradeRemove": {
+    "message": "Delete trade"
+  },
+  "tradeOpening": {
+    "message": "Opening"
+  },
+  "tradeRealized": {
+    "message": "Realized"
+  },
+  "tradeDividends": {
+    "message": "Dividends"
+  },
+  "errorInvalidTrade": {
+    "message": "Check the date (not in the future), quantity and price; all must be above 0."
+  },
+  "errorOversell": {
+    "message": "More sold than was held on that date."
+  },
+  "errorTooManyTrades": {
+    "message": "At most 500 trades are kept per symbol."
   }
 }

@@ -43,7 +43,8 @@ test('import adds only valid symbols and keeps what is already there', async () 
   assert.deepEqual((await send({ type: 'import', backup })).data, { added: 2, skipped: 3 });
   assert.deepEqual(data.watchlist.map((w) => [w.symbol, w.exchange]), [['FPT', 'HOSE'], ['US:AAPL', 'unknown']]);
   assert.deepEqual(Object.keys(data.alerts), ['FPT']);
-  assert.deepEqual(data.holdings, { FPT: { qty: 10, cost: 15 } });
+  assert.deepEqual(Object.keys(data.trades), ['FPT']);
+  assert.deepEqual([data.trades.FPT[0].qty, data.trades.FPT[0].price], [10, 15]);
   assert.equal((await send({ type: 'import', backup })).data.added, 0);
   assert.equal((await send({ type: 'import', backup: {} })).error, 'invalid-backup');
 });
@@ -68,4 +69,21 @@ test('a US alert waits 3 minutes per US alert', async () => {
   listeners.alarm({ name: 'alerts' });
   await settle();
   assert.equal(urls.length, 1);
+});
+
+test('a hidden section is not contacted and raises no badge; at least one stays', async () => {
+  data.watchlist = [{ symbol: 'FPT', status: 'active' }];
+  data.alerts = { FPT: { low: 10, high: null, inside: true } };
+  const all = ['vn', 'us', 'crypto', 'fx', 'commodity'];
+  assert.equal((await send({ type: 'setSections', hidden: all })).ok, false);
+  assert.equal((await send({ type: 'setSections', hidden: ['vn', 'nope'] })).ok, true);
+  assert.deepEqual(data.hiddenSections, ['vn']);
+  urls.length = 0;
+  listeners.alarm({ name: 'alerts' });
+  listeners.alarm({ name: 'refresh' });
+  await settle();
+  assert.deepEqual((await send({ type: 'list', market: 'vn' })).data, []);
+  assert.deepEqual(urls, []);
+  assert.equal(data.watchlist.length, 1);
+  assert.equal((await send({ type: 'setSections', hidden: [] })).ok, true);
 });

@@ -7,7 +7,7 @@ export class SourceError extends Error {
 
 export const isSymbol = (s) => /^[A-Z0-9]{3}$/.test(s);
 
-export async function fetchJson(url, { headers } = {}) {
+export async function request(url, { headers } = {}) {
   let res;
   try {
     res = await fetch(url, { headers, credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000) });
@@ -16,6 +16,11 @@ export async function fetchJson(url, { headers } = {}) {
   }
   const KINDS = { 400: 'unknown-symbol', 401: 'bad-key', 403: headers ? 'bad-key' : 'network', 404: 'unknown-symbol', 429: 'rate-limit' };
   if (!res.ok) throw new SourceError(KINDS[res.status] ?? 'network', `HTTP ${res.status}`);
+  return res;
+}
+
+export async function fetchJson(url, options) {
+  const res = await request(url, options);
   try {
     return await res.json();
   } catch {

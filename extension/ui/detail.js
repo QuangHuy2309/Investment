@@ -1,4 +1,4 @@
-import { $, t, el, button, fmt, send, errorText, translate, currentMarket, marketTabs, credit, useMarket } from './common.js';
+import { $, t, el, button, fmt, send, errorText, translate, currentMarket, marketTabs, credit, useMarket, shown, goodNames, goodCode, goodRef, codeSet, copyButton, unitLabel } from './common.js';
 import { keyCard } from './key.js';
 import { lineChart, monthBars, monthColumns, sparkline } from './charts.js';
 import { LARGEST, POPULAR, NAMES } from './tickers.js';
@@ -6,13 +6,24 @@ import { MARKETS, marketOf, tickerOf, keyOf } from '../lib/markets.js';
 import { ENABLED } from '../lib/edition.js';
 
 translate();
+// Settings and data have a view of their own; the hash picks it.
+const prefsView = location.hash === '#settings' || location.hash === '#data';
+addEventListener('hashchange', () => { if (prefsView !== ['#settings', '#data'].includes(location.hash)) location.reload(); });
+$('gear').title = t('settingsLink');
+$('gear').setAttribute('aria-label', t('settingsLink'));
 const symbol = new URLSearchParams(location.search).get('s');
 // Currencies have no history, so they have no page here.
-const charted = ENABLED.filter((id) => !MARKETS[id].noHistory);
+const withHistory = ENABLED.filter((id) => !MARKETS[id].noHistory);
+// Empty when only sections without history are shown: the page then holds settings and data only.
+const charted = withHistory.filter((id) => shown.includes(id));
+NAMES.commodity = goodNames();
 const stockMarket = symbol && charted.includes(marketOf(symbol).id) ? marketOf(symbol).id : null;
-const market = stockMarket ?? await currentMarket(charted);
+const market = stockMarket ?? await currentMarket(charted.length ? charted : withHistory);
 const code = symbol ? tickerOf(symbol) : '';
 const usd = market !== 'vn';
+const goods = market === 'commodity';
+const labelOf = (ticker) => (goods ? NAMES.commodity[ticker] ?? ticker : ticker);
+const barDate = goods ? fmt.monthYear : fmt.date;
 useMarket(market);
 const RANGES = [['range1y', 365], ['range3y', 1096], ['range5y', 1827], ['rangeAll', Infinity]];
 
@@ -26,14 +37,16 @@ async function header() {
   const reply = await send({ type: 'list', market });
   const items = reply.ok ? reply.data : [];
   $('tickers').replaceChildren(...items.map((w) => {
-    const link = el('a', w.symbol === symbol ? 'current' : '', tickerOf(w.symbol));
+    const link = el('a', w.symbol === symbol ? 'current' : '', labelOf(tickerOf(w.symbol)));
     link.href = `?s=${encodeURIComponent(w.symbol)}`;
     return link;
   }));
   const item = items.find((w) => w.symbol === symbol);
-  $('title').textContent = item ? code : t('appName');
-  $('exchange').textContent = item ? (item.exchange !== 'unknown' ? item.exchange : NAMES[market]?.[code] ?? '') : '';
-  document.title = `${item ? `${code} · ` : ''}${t('appName')}`;
+  $('title').textContent = item ? labelOf(code) : t('appName');
+  $('exchange').textContent = !item ? '' : goods ? unitLabel(item.quote?.unit) : item.exchange !== 'unknown' ? item.exchange : NAMES[market]?.[code] ?? '';
+  const shownCode = goods ? goodRef(code) : code;
+  if (item && shownCode) $('exchange').after(copyButton(shownCode, goods));
+  document.title = `${item ? `${labelOf(code)} · ` : ''}${t('appName')}`;
   return item;
 }
 
@@ -44,10 +57,10 @@ function showQuality(item, rows, events, error) {
     const count = (check) => rows.filter((r) => r.check === check).length;
     const years = ((Date.parse(rows.at(-1).date) - Date.parse(rows[0].date)) / 31_557_600_000).toFixed(1);
     $('quality').textContent = [
-      t('span', fmt.date(rows[0].date), fmt.date(rows.at(-1).date), years, rows.length),
+      t(goods ? 'spanMonths' : 'span', barDate(rows[0].date), barDate(rows.at(-1).date), years, rows.length),
       // Only Vietnam has a second source to compare with.
       usd ? t('singleSource') : t('quality', count('matched'), count('mismatch'), count('unchecked')),
-      `${t('source')} ${rows.at(-1).source.toUpperCase()}`,
+      `${t('source')} ${goods ? 'World Bank' : rows.at(-1).source.toUpperCase()}`,
       t('updated', fmt.time(Math.max(...rows.slice(-5).map((r) => r.fetchedAt)))),
     ].join(' · ') + (count('mismatch') ? `. ${t('mismatchNote')}` : '');
   }
@@ -56,7 +69,7 @@ function showQuality(item, rows, events, error) {
   if (item.status === 'unavailable') warnings.push(t('unavailableLong'));
   if (rows.length && Date.parse(rows.at(-1).date) - Date.parse(rows[0].date) < 364 * 86_400_000) warnings.push(t('shortSpan'));
   if (rows.slice(-250).some((r) => r.check === 'mismatch')) warnings.push(t('mismatchWarning'));
-  for (const e of events) warnings.push(t('adjusted', fmt.date(e.firstChangedDate), fmt.price(e.oldClose), fmt.price(e.newClose)));
+  for (const e of events) warnings.push(t(goods ? 'revised' : 'adjusted', barDate(e.firstChangedDate), fmt.price(e.oldClose), fmt.price(e.newClose)));
   $('warnings').replaceChildren(...warnings.map((w) => el('li', '', `⚠ ${w}`)));
 }
 
@@ -65,21 +78,21 @@ function showPrices(rows) {
   let active = 0;
   const draw = () => {
     const from = new Date(Date.parse(rows.at(-1).date) - Math.min(RANGES[active][1], 36500) * 86_400_000).toISOString().slice(0, 10);
-    lineChart($('chart'), rows.filter((r) => r.date >= from), `${code}: ${$('priceTitle').textContent}`);
+    lineChart($('chart'), rows.filter((r) => r.date >= from), `${labelOf(code)}: ${$('priceTitle').textContent}`, barDate);
     [...$('ranges').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === active)));
   };
   $('ranges').replaceChildren(...RANGES.map(([key], i) => button('', t(key), () => { active = i; draw(); })));
   draw();
   redraw.set('price', draw);
   // Coins have one reference price a day; US rows have no second source to check against.
-  const columns = market === 'crypto' ? ['date', 'close']
+  const columns = market === 'crypto' || goods ? ['date', 'close']
     : ['date', 'open', 'high', 'low', 'close', 'volume', ...(usd ? [] : ['check'])];
   const value = {
-    date: (r) => fmt.date(r.date), open: (r) => fmt.price(r.open), high: (r) => fmt.price(r.high), low: (r) => fmt.price(r.low),
+    date: (r) => barDate(r.date), open: (r) => fmt.price(r.open), high: (r) => fmt.price(r.high), low: (r) => fmt.price(r.low),
     close: (r) => fmt.price(r.close), volume: (r) => r.volume.toLocaleString(), check: (r) => t(`check_${r.check}`),
   };
   $('recent').replaceChildren(
-    tableRow(columns.map((k) => t(`col_${k}`)), 'th'),
+    tableRow(columns.map((k) => t(goods && k === 'close' ? 'col_average' : `col_${k}`)), 'th'),
     ...rows.slice(-30).reverse().map((r) => tableRow(columns.map((k) => value[k](r)))));
 }
 
@@ -96,6 +109,7 @@ function showSuggestion(s) {
     return;
   }
   const parts = [];
+  const how = []; // the reasoning, closed until asked for
   if (s.window) {
     parts.push(el('div', 'stats',
       stat(t('buyWindow'), fmt.month(s.window.buy), 'buy', s.zones && range(s.zones.buy)),
@@ -104,23 +118,23 @@ function showSuggestion(s) {
       stat(t('hitRate'), s.backtest ? t('hitRateValue', fmt.share(s.backtest.hitRate), s.backtest.tests) : t('notEnough'))));
     parts.push(el('p', '', t('windowMeaning', fmt.month(s.window.buy), fmt.month(s.window.sell))));
     if (s.zones) {
-      parts.push(el('p', 'muted', t(usd ? 'zonesHowUsd' : 'zonesHow', s.zones.years, fmt.percent(s.zones.move.low), fmt.percent(s.zones.move.high))));
+      how.push(el('p', 'muted', t(goods ? 'zonesHowMonthly' : usd ? 'zonesHowUsd' : 'zonesHow', s.zones.years, fmt.percent(s.zones.move.low), fmt.percent(s.zones.move.high))));
     }
     const lines = s.window.months.map((m) => {
       const p = s.phases[m - 1];
       return el('li', '', t('evidence', fmt.month(m), fmt.share(p.hitRate), p.years, fmt.percent(p.typical)));
     });
-    if (s.backtest) parts.push(el('p', 'muted', t('baseline', fmt.share(s.backtest.baseline))));
-    parts.push(el('p', '', t('why')), el('ul', 'evidence', ...lines));
+    if (s.backtest) how.push(el('p', 'muted', t('baseline', fmt.share(s.backtest.baseline))));
+    how.push(el('p', '', t('why')), el('ul', 'evidence', ...lines));
   } else {
-    parts.push(el('p', 'refusal', t('noWindow')));
+    parts.push(el('p', 'refusal', t(s.allUp ? 'allUp' : 'noWindow')));
   }
-  parts.push(el('p', 'muted', [
-    t(s.view === 'year' ? 'viewYear' : 'viewMulti', fmt.date(s.from), s.months),
-    s.trend ? t(`trend_${s.trend}`) : null,
+  how.push(el('p', 'muted', [
+    t(s.view === 'year' ? 'viewYear' : 'viewMulti', barDate(s.from), s.months),
+    s.trend ? t(`${goods ? 'trendMonthly' : 'trend'}_${s.trend}`) : null,
   ].filter(Boolean).join(' ')));
-  if (s.trend) parts.push(el('p', 'muted', t(market === 'crypto' ? 'trendHowCrypto' : 'trendHow')));
-  box.replaceChildren(...parts);
+  if (s.trend) how.push(el('p', 'muted', t(goods ? 'trendHowMonthly' : market === 'crypto' ? 'trendHowCrypto' : 'trendHow')));
+  box.replaceChildren(...parts, el('details', 'how', el('summary', '', t('howTitle')), ...how));
 }
 
 function showSeason(s) {
@@ -153,9 +167,9 @@ function showSeason(s) {
 
 function miniMonth(s) {
   const move = s.month.at(-1) / s.month[0] - 1;
-  const label = t('monthMove', fmt.percent(move));
+  const label = t(goods ? 'yearMove' : 'monthMove', fmt.percent(move));
   return el('div', `mini ${move > 0 ? 'up' : move < 0 ? 'down' : 'flat'}`,
-    sparkline(s.month, s.monthDates, `${tickerOf(s.symbol)}: ${label}`), el('span', '', fmt.percent(move)));
+    sparkline(s.month, s.monthDates, `${labelOf(tickerOf(s.symbol))}: ${label}`), el('span', '', fmt.percent(move)));
 }
 
 async function showPicks() {
@@ -168,23 +182,25 @@ async function showPicks() {
   $('picksStatus').textContent = items.length ? '' : t('noneSelected');
   if (!items.length) return void $('ranking').replaceChildren();
   $('ranking').replaceChildren(
-    tableRow(['symbol', 'col_recent', 'col_months', 'buyWindow', 'sellWindow', 'hitRate', 'col_any', 'col_edge', 'confidence', 'col_trend'].map((k) => t(k)), 'th'),
+    tableRow(['symbol', goods ? 'col_recent12' : 'col_recent', 'col_months', 'buyWindow', 'sellWindow', 'hitRate', 'col_any', 'col_edge', 'confidence', 'col_trend'].map((k) => t(k)), 'th'),
     ...items.map((s) => {
-      const link = el('a', '', tickerOf(s.symbol));
+      const link = el('a', '', labelOf(tickerOf(s.symbol)));
       link.title = NAMES[market]?.[tickerOf(s.symbol)] ?? '';
       link.href = `?s=${encodeURIComponent(s.symbol)}`;
+      const ref = goods ? goodRef(tickerOf(s.symbol)) : tickerOf(s.symbol);
+      const copy = ref ? copyButton(ref, goods) : null;
       const tested = s.edge !== null;
       return tableRow([
-        el('td', '', link),
+        el('td', '', link, copy),
         el('td', '', s.month.length > 1 ? miniMonth(s) : '–'),
-        el('td', '', s.phases ? monthColumns(s.phases, s.window, `${tickerOf(s.symbol)}: ${t('seasonTitle')}`, describe) : '–'),
+        el('td', '', s.phases ? monthColumns(s.phases, s.window, `${labelOf(tickerOf(s.symbol))}: ${t('seasonTitle')}`, describe) : '–'),
         s.window ? windowCell(s.window.buy, s.zones?.buy) : '–',
         s.window ? windowCell(s.window.sell, s.zones?.sell) : '–',
-        tested ? t('hitRateValue', fmt.share(s.backtest.hitRate), s.backtest.tests) : t(s.refusal || s.window ? 'notEnough' : 'noClearPhase'),
+        tested ? t('hitRateValue', fmt.share(s.backtest.hitRate), s.backtest.tests) : t(s.refusal || s.window ? 'notEnough' : s.allUp ? 'allUpShort' : 'noClearPhase'),
         tested ? fmt.share(s.backtest.baseline) : '–',
         tested ? el('td', s.edge > 0 ? 'up' : 'down', fmt.percent(s.edge)) : '–',
         s.confidence ? t(`conf_${s.confidence}`) : '–',
-        s.trend ? t(`short_${s.trend}`) : '–',
+        s.trend ? t(`${goods ? 'shortMonthly' : 'short'}_${s.trend}`) : '–',
       ]);
     }));
 }
@@ -211,7 +227,7 @@ async function fillPicker() {
     box.type = 'checkbox';
     box.value = code;
     box.checked = listed.includes(code) && !hidden.has(keyOf(market, code));
-    const label = el('label', '', box, code);
+    const label = el('label', '', box, labelOf(code));
     label.title = NAMES[market]?.[code] ?? '';
     return label;
   }));
@@ -237,7 +253,7 @@ $('picker').addEventListener('keydown', (event) => {
 $('apply').addEventListener('click', async () => {
   $('apply').disabled = true;
   const listed = await watchlist();
-  const typed = $('other').value.trim().toUpperCase();
+  const typed = (goods ? goodCode($('other').value, NAMES.commodity) : $('other').value.trim()).toUpperCase();
   const selected = new Set(boxes().filter((b) => b.checked).map((b) => b.value));
   if (typed) selected.add(typed);
   const missing = [...selected].filter((code) => !listed.includes(code));
@@ -246,7 +262,7 @@ $('apply').addEventListener('click', async () => {
   for (const [i, code] of missing.entries()) {
     $('picksStatus').textContent = t('adding', i + 1, missing.length);
     const reply = await send({ type: 'add', market, symbol: code });
-    if (!reply.ok && reply.error !== 'duplicate') failed.push(`${code}: ${errorText(reply.error)}`);
+    if (!reply.ok && reply.error !== 'duplicate') failed.push(`${labelOf(code)}: ${errorText(reply.error)}`);
   }
   // Hidden keys of the other markets stay as they are.
   const others = (await hiddenTickers()).filter((key) => marketOf(key).id !== market);
@@ -298,8 +314,8 @@ $('importFile').addEventListener('change', async () => {
   if (!file) return;
   let backup;
   try {
-    const { watchlist, alerts, holdings } = JSON.parse(await file.text());
-    backup = { watchlist, alerts, holdings }; // prices stay behind: they are downloaded again
+    const { watchlist, alerts, holdings, trades } = JSON.parse(await file.text());
+    backup = { watchlist, alerts, holdings, trades }; // prices stay behind: they are downloaded again
   } catch {
     return void ($('dataStatus').textContent = errorText('invalid-backup'));
   }
@@ -322,22 +338,82 @@ $('eraseYes').addEventListener('click', async () => {
   }
 });
 
-marketTabs($('markets'), market, (id) => { location.href = `detail.html?m=${id}#picks`; }, charted);
-$('priceTitle').textContent = t(usd ? 'priceTitleUsd' : 'priceTitle');
-$('picksHint').textContent = t({ vn: 'picksHint', us: 'picksHintUsd', crypto: 'picksHintCrypto' }[market]);
-$('privacy').textContent = t(`privacy_${market}`);
-credit($('credit'), market);
+const tabs = (ids) => marketTabs($('markets'), market, (id) => { location.href = `detail.html?m=${id}#picks`; }, ids);
+tabs(charted);
+
+// Settings: one tick box per section this build holds.
+const sectionBoxes = () => [...$('sections').querySelectorAll('input')];
+const tickedSections = () => sectionBoxes().filter((b) => b.checked).map((b) => b.value);
+// The only ticked box cannot be unticked.
+const lockLast = () => sectionBoxes().forEach((b) => { b.disabled = b.checked && tickedSections().length === 1; });
+
+function showSections(ids) {
+  $('sections').replaceChildren(...ENABLED.map((id) => {
+    const box = el('input', '');
+    box.type = 'checkbox';
+    box.value = id;
+    box.checked = ids.includes(id);
+    box.addEventListener('change', () => saveSections(id, box.checked));
+    return el('label', '', box, t(`market_${id}`));
+  }));
+  lockLast();
+}
+
+// The boxes are never rebuilt after a save, so quick clicks cannot be overwritten by an older reply.
+async function saveSections(changed, ticked) {
+  lockLast();
+  const ids = tickedSections();
+  const reply = await send({ type: 'setSections', hidden: ENABLED.filter((id) => !ids.includes(id)) });
+  if (!reply.ok) {
+    $('sectionStatus').textContent = errorText(reply.error);
+    const hidden = (await chrome.storage.local.get('hiddenSections')).hiddenSections ?? [];
+    return showSections(ENABLED.filter((id) => !hidden.includes(id)));
+  }
+  const alerts = (await chrome.storage.local.get('alerts')).alerts ?? {};
+  const paused = !ticked && Object.keys(alerts).some((key) => marketOf(key).id === changed);
+  $('sectionStatus').textContent = paused ? t('sectionPaused', t(`market_${changed}`)) : '';
+}
+showSections(shown);
+for (const radio of document.querySelectorAll('input[name=codes]')) {
+  radio.checked = radio.value === codeSet;
+  radio.addEventListener('change', () => chrome.storage.local.set({ codes: radio.value }));
+}
+$('schedule').replaceChildren(...ENABLED.flatMap((id) => [el('dt', '', t(`market_${id}`)), el('dd', 'muted', t(`refresh_${id}`))]));
+
+$('priceTitle').textContent = goods ? '' : t(usd ? 'priceTitleUsd' : 'priceTitle');
+if (goods) $('recentTitle').textContent = t('recentMonths');
+$('picksHint').textContent = t({ vn: 'picksHint', us: 'picksHintUsd', crypto: 'picksHintCrypto', commodity: 'picksHintCommodity' }[market]);
+if (goods) {
+  $('other').maxLength = 40;
+  $('other').classList.add('free');
+  $('other').setAttribute('list', 'goodsList');
+  $('other').after(Object.assign(el('datalist', '', ...Object.entries(NAMES.commodity).map(([id, name]) => new Option(name, goodRef(id) ?? id))), { id: 'goodsList' }));
+}
+$('options').classList.toggle('wide', goods);
+// With no section of this page shown, no source is named.
+if (charted.includes(market)) {
+  $('privacy').textContent = t(`privacy_${market}`);
+  credit($('credit'), market);
+}
 await keyCard($('keyCard'), market, () => location.reload());
 
-const item = await header();
-if (location.hash === '#data') $('data').scrollIntoView();
-else if (item) {
-  $('back').href = `detail.html?m=${market}#picks`;
+$('settings').hidden = $('data').hidden = $('about').hidden = !prefsView;
+if (prefsView) {
+  for (const id of ['markets', 'tickers', 'exchange', 'gear', 'keyCard']) $(id).hidden = true;
+  $('title').textContent = t('settingsLink');
   $('back').textContent = `← ${t('back')}`;
   $('back').hidden = false;
-  await showStock(item);
-}
-else {
-  await fillPicker();
-  await showPicks();
+  $(location.hash.slice(1)).scrollIntoView();
+} else if (charted.includes(market)) {
+  const item = await header();
+  if (goods && item) $('priceTitle').textContent = t('priceTitleCommodity', unitLabel(item.quote?.unit));
+  if (item) {
+    $('back').href = `detail.html?m=${market}#picks`;
+    $('back').textContent = `← ${t('back')}`;
+    $('back').hidden = false;
+    await showStock(item);
+  } else {
+    await fillPicker();
+    await showPicks();
+  }
 }

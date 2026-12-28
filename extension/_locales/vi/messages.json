@@ -490,16 +490,16 @@
     "message": "Trên/dưới TB 200: so giá đóng cửa mới nhất với giá trung bình của 200 phiên gần nhất (khoảng 10 tháng). Trên: xu hướng dài hạn đang lên. Dưới: đang xuống, nên đợt tăng theo mùa có thể không xảy ra. Chỉ để tham khảo, không đổi tháng mua, bán hay thứ hạng."
   },
   "markets": {
-    "message": "Thị trường"
+    "message": "Mục"
   },
   "market_vn": {
-    "message": "Việt Nam"
+    "message": "Cổ phiếu Việt Nam"
   },
   "market_us": {
-    "message": "Quốc tế"
+    "message": "Cổ phiếu Mỹ"
   },
   "market_crypto": {
-    "message": "Coin"
+    "message": "Tiền mã hóa"
   },
   "symbolHint_vn": {
     "message": "VD: FPT"
@@ -656,12 +656,6 @@
   "holdQty": {
     "message": "Số lượng"
   },
-  "holdCost": {
-    "message": "Giá mua mỗi đơn vị"
-  },
-  "holdDelete": {
-    "message": "Xóa danh mục giữ"
-  },
   "holdHelp_vn": {
     "message": "Giá theo {unit}, nên lãi lỗ cũng vậy. Chưa tính phí và thuế."
   },
@@ -685,14 +679,11 @@
       }
     }
   },
-  "errorInvalidHolding": {
-    "message": "Nhập số lượng và giá, cả hai phải lớn hơn 0."
-  },
   "errorInvalidBackup": {
     "message": "Tệp này không phải bản sao lưu của tiện ích."
   },
   "market_fx": {
-    "message": "Ngoại tệ"
+    "message": "Ngoại tệ & Vàng"
   },
   "symbolHint_fx": {
     "message": "VD: USD, SJC (vàng)"
@@ -737,5 +728,356 @@
         "content": "$1"
       }
     }
+  },
+  "market_commodity": {
+    "message": "Hàng hóa"
+  },
+  "settingsLink": {
+    "message": "Cài đặt"
+  },
+  "settingsTitle": {
+    "message": "Mục hiển thị"
+  },
+  "settingsHint": {
+    "message": "Đánh dấu các mục muốn xem. Luôn còn ít nhất một mục. Mục bị ẩn không tải giá, không cảnh báo; danh sách vẫn được giữ."
+  },
+  "sectionPaused": {
+    "message": "Cảnh báo giá trong mục $p1$ tạm dừng khi mục bị ẩn.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "per_kg": {
+    "message": "kg"
+  },
+  "per_mt": {
+    "message": "tấn"
+  },
+  "per_bbl": {
+    "message": "thùng"
+  },
+  "per_mmbtu": {
+    "message": "mmbtu"
+  },
+  "per_dmtu": {
+    "message": "dmtu"
+  },
+  "per_toz": {
+    "message": "troy oz"
+  },
+  "good_COFFEE_ROBUSTA": {
+    "message": "Cà phê Robusta"
+  },
+  "good_COFFEE_ARABICA": {
+    "message": "Cà phê Arabica"
+  },
+  "good_RICE_VN": {
+    "message": "Gạo Việt Nam 5%"
+  },
+  "good_RICE_THAI": {
+    "message": "Gạo Thái 5%"
+  },
+  "good_OIL_BRENT": {
+    "message": "Dầu thô Brent"
+  },
+  "good_OIL_WTI": {
+    "message": "Dầu thô WTI"
+  },
+  "good_COPPER": {
+    "message": "Đồng"
+  },
+  "good_SOYBEANS": {
+    "message": "Đậu tương"
+  },
+  "good_RUBBER": {
+    "message": "Cao su TSR20"
+  },
+  "good_MAIZE": {
+    "message": "Ngô"
+  },
+  "good_SUGAR": {
+    "message": "Đường thế giới"
+  },
+  "good_WHEAT": {
+    "message": "Lúa mì Mỹ HRW"
+  },
+  "good_COCOA": {
+    "message": "Ca cao"
+  },
+  "good_COTTON": {
+    "message": "Bông"
+  },
+  "good_PALM_OIL": {
+    "message": "Dầu cọ"
+  },
+  "good_SOYBEAN_OIL": {
+    "message": "Dầu đậu tương"
+  },
+  "good_SOYBEAN_MEAL": {
+    "message": "Khô đậu tương"
+  },
+  "good_GAS_US": {
+    "message": "Khí tự nhiên Mỹ"
+  },
+  "good_COAL": {
+    "message": "Than Úc"
+  },
+  "good_ALUMINUM": {
+    "message": "Nhôm"
+  },
+  "good_IRON_ORE": {
+    "message": "Quặng sắt"
+  },
+  "good_NICKEL": {
+    "message": "Niken"
+  },
+  "good_ZINC": {
+    "message": "Kẽm"
+  },
+  "good_TIN": {
+    "message": "Thiếc"
+  },
+  "good_LEAD": {
+    "message": "Chì"
+  },
+  "good_PLATINUM": {
+    "message": "Bạch kim"
+  },
+  "symbolHint_commodity": {
+    "message": "VD: Cà phê, hoặc mã hàng hóa"
+  },
+  "adviceCommodity": {
+    "message": "Giá trung bình tháng của World Bank, không phải giá giao dịch. Không phải lời khuyên đầu tư."
+  },
+  "monthlyAverage": {
+    "message": "Trung bình tháng"
+  },
+  "yearMove": {
+    "message": "12 tháng $p1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "alertHelp_commodity": {
+    "message": "Đơn vị {unit}. Giá đổi mỗi tháng một lần nên cảnh báo chỉ phản ứng với số liệu tháng mới. Biến động: phần trăm so với tháng trước."
+  },
+  "holdHelp_commodity": {
+    "message": "Giá theo {unit} cho đơn vị đang hiển thị. Chưa tính phí và thuế."
+  },
+  "privacy_commodity": {
+    "message": "Chỉ gọi World Bank để tải một tệp công khai chứa mọi mặt hàng; danh sách của bạn không được gửi đi."
+  },
+  "creditCommodity": {
+    "message": "Dữ liệu:"
+  },
+  "picksHintCommodity": {
+    "message": "Xếp theo mức kiểm thử quá khứ vượt việc mua ở tháng bất kỳ. Số âm hoặc bằng 0 nghĩa là chọn thời điểm không có lợi thế. Mã đứng đầu có thể chỉ do may mắn. Số gạch chân: tháng mua (xanh) và bán (đỏ). Đường vàng nét đứt: giá đầu kỳ. Số dưới tháng: khoảng giá tham khảo ({unit} theo đơn vị của mặt hàng), không phải dự báo. Xu hướng: giá so với trung bình 10 tháng, không ảnh hưởng thứ hạng."
+  },
+  "priceTitleCommodity": {
+    "message": "Giá trung bình tháng ($p1$)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "spanMonths": {
+    "message": "$p1$ – $p2$ ($p3$ năm, $p4$ tháng)",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      },
+      "p4": {
+        "content": "$4"
+      }
+    }
+  },
+  "revised": {
+    "message": "Nguồn đã sửa số liệu quá khứ từ $p1$ ($p2$ → $p3$). Lịch sử đã được tải lại.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "recentMonths": {
+    "message": "30 tháng gần nhất"
+  },
+  "refreshTitle": {
+    "message": "Bao lâu giá cập nhật"
+  },
+  "refreshHint": {
+    "message": "Trình duyệt phải đang mở. Mở tiện ích cũng tải lại giá đã đến hạn."
+  },
+  "refresh_vn": {
+    "message": "Giá cập nhật mỗi 5 phút trong giờ giao dịch, nguồn trả giá trễ. Cảnh báo kiểm tra mỗi 30 giây."
+  },
+  "refresh_us": {
+    "message": "Giá cập nhật mỗi 60 phút trong giờ giao dịch Mỹ. Cảnh báo: mỗi cảnh báo Mỹ cộng thêm 3 phút giữa hai lần kiểm tra."
+  },
+  "refresh_crypto": {
+    "message": "Giá cập nhật mỗi 5 phút, cả ngày đêm. Cảnh báo kiểm tra mỗi 30 giây."
+  },
+  "refresh_fx": {
+    "message": "Giá cập nhật mỗi 60 phút. Ngoại tệ và vàng thế giới đổi mỗi ngày một lần; vàng SJC khoảng 5 phút. Cảnh báo kiểm tra mỗi 30 giây."
+  },
+  "refresh_commodity": {
+    "message": "Giá trung bình tháng, công bố đầu tháng sau, kiểm tra mỗi ngày một lần. Cảnh báo kiểm tra mỗi 6 giờ."
+  },
+  "col_average": {
+    "message": "Trung bình"
+  },
+  "col_recent12": {
+    "message": "12 tháng qua"
+  },
+  "zonesHowMonthly": {
+    "message": "Khoảng giá tham khảo ({unit}). Mua: vùng giá thấp của 12 tháng gần nhất. Bán: giá giữa vùng mua cộng mức thay đổi thường gặp của giai đoạn này trong $p1$ năm ($p2$ đến $p3$). Đây không phải dự báo. Giai đoạn này được chọn vì đã tăng trong chính những năm đó, nên vùng bán có xu hướng cao hơn thực tế.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      },
+      "p3": {
+        "content": "$3"
+      }
+    }
+  },
+  "trendHowMonthly": {
+    "message": "Xu hướng: so trung bình tháng mới nhất với trung bình 10 tháng gần nhất. Chỉ để tham khảo."
+  },
+  "trendMonthly_above": {
+    "message": "Giá hiện trên trung bình 10 tháng."
+  },
+  "trendMonthly_below": {
+    "message": "Giá hiện dưới trung bình 10 tháng."
+  },
+  "shortMonthly_above": {
+    "message": "Trên TB 10 tháng"
+  },
+  "shortMonthly_below": {
+    "message": "Dưới TB 10 tháng"
+  },
+  "tab_vn": {
+    "message": "Việt Nam"
+  },
+  "tab_us": {
+    "message": "Mỹ"
+  },
+  "tab_crypto": {
+    "message": "Crypto"
+  },
+  "tab_fx": {
+    "message": "Ngoại tệ"
+  },
+  "tab_commodity": {
+    "message": "Hàng hóa"
+  },
+  "howTitle": {
+    "message": "Cách tính"
+  },
+  "howRanking": {
+    "message": "Cách đọc bảng"
+  },
+  "preferences": {
+    "message": "Ngôn ngữ và tiền tệ"
+  },
+  "copyCode": {
+    "message": "Sao chép mã"
+  },
+  "copied": {
+    "message": "Đã sao chép"
+  },
+  "codesTitle": {
+    "message": "Mã hàng hóa"
+  },
+  "codes_mxv": {
+    "message": "Mã MXV (như trên HCT)"
+  },
+  "codesPro_mxv": {
+    "message": "Ưu: khớp bảng giá của công ty môi giới Việt Nam như HCT. ZCE là ngô."
+  },
+  "codesCon_mxv": {
+    "message": "Nhược: trang nước ngoài có thể không tìm ra. Không có mã cho năng lượng, gạo, than, niken, kẽm, thiếc, chì."
+  },
+  "codes_intl": {
+    "message": "Mã sàn quốc tế"
+  },
+  "codesPro_intl": {
+    "message": "Ưu: dễ tra trên trang nước ngoài, có cả dầu và khí. ZC là ngô."
+  },
+  "codesCon_intl": {
+    "message": "Nhược: khác mã trên HCT. Không có mã cho gạo, than, niken, kẽm, thiếc, chì."
+  },
+  "codesHint": {
+    "message": "Mã chỉ để tra cứu bên ngoài. Giá ở đây vẫn là trung bình tháng của World Bank, không phải giá của hợp đồng đó."
+  },
+  "allUp": {
+    "message": "Cả 12 tháng đều thường tăng, nên không có thời điểm mua hay bán nào nổi bật hơn."
+  },
+  "allUpShort": {
+    "message": "Tăng cả 12 tháng"
+  },
+  "trade_buy": {
+    "message": "Mua"
+  },
+  "trade_sell": {
+    "message": "Bán"
+  },
+  "trade_bonus": {
+    "message": "Cổ tức cổ phiếu"
+  },
+  "trade_dividend": {
+    "message": "Cổ tức tiền"
+  },
+  "tradeType": {
+    "message": "Loại"
+  },
+  "tradeDate": {
+    "message": "Ngày"
+  },
+  "tradePrice": {
+    "message": "Giá mỗi đơn vị"
+  },
+  "tradeAmount": {
+    "message": "Số tiền nhận"
+  },
+  "tradeRemove": {
+    "message": "Xóa giao dịch"
+  },
+  "tradeOpening": {
+    "message": "Số dư đầu"
+  },
+  "tradeRealized": {
+    "message": "Đã chốt"
+  },
+  "tradeDividends": {
+    "message": "Cổ tức"
+  },
+  "errorInvalidTrade": {
+    "message": "Kiểm tra lại ngày (không ở tương lai), số lượng và giá; đều phải lớn hơn 0."
+  },
+  "errorOversell": {
+    "message": "Số bán nhiều hơn số đang giữ vào ngày đó."
+  },
+  "errorTooManyTrades": {
+    "message": "Mỗi mã chỉ lưu tối đa 500 giao dịch."
   }
 }

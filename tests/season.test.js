@@ -94,3 +94,11 @@ test('no rising month gives a reason instead of windows', () => {
   const result = suggest(series(2020, 60, () => -0.02), '2026-01-01');
   assert.equal(result.window, null);
 });
+
+test('every month rising is told apart from no rising month', () => {
+  const rows = Array.from({ length: 60 }, (_, i) =>
+    ({ date: new Date(Date.UTC(2021, i, 28)).toISOString().slice(0, 10), close: 100 * 1.02 ** i }));
+  const all = suggest(rows, '2026-12-28');
+  assert.deepEqual([all.window, all.allUp], [null, true]);
+  assert.equal(suggest(rows.map((r, i) => ({ ...r, close: 100 * 0.98 ** i })), '2026-12-28').allUp, false);
+});
