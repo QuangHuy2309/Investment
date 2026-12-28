@@ -93,7 +93,8 @@ test('monthly rows use a 10-month trend and 12-month buy zone', () => {
 
 test('sections: all by default, hidden ones left out, never none', () => {
   const all = ['vn', 'us', 'commodity'];
-  assert.deepEqual(shownSections(all), all);
+  assert.deepEqual(shownSections(all), all.filter((id) => id !== 'us'), 'US starts hidden');
+  assert.deepEqual(shownSections(all, []), all);
   assert.deepEqual(shownSections(all, ['us']), ['vn', 'commodity']);
   assert.deepEqual(shownSections(all, all), all);
 });

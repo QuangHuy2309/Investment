@@ -551,6 +551,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 const schedule = () => chrome.alarms.create('refresh', { periodInMinutes: store.REFRESH_MINUTES });
 
 chrome.runtime.onInstalled.addListener(schedule);
+// Whoever saved a key before US stocks started hidden keeps seeing them.
+chrome.runtime.onInstalled.addListener(async () => {
+  const { tiingoKey, hiddenSections } = await chrome.storage.local.get(['tiingoKey', 'hiddenSections']);
+  if (tiingoKey && !hiddenSections) await store.set('hiddenSections', []);
+});
 chrome.runtime.onStartup.addListener(schedule);
 chrome.runtime.onStartup.addListener(syncAlerts);
 chrome.alarms.onAlarm.addListener((alarm) => {

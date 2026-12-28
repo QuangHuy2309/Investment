@@ -4,6 +4,7 @@ import { lineChart, monthBars, monthColumns, sparkline } from './charts.js';
 import { LARGEST, POPULAR, NAMES } from './tickers.js';
 import { MARKETS, marketOf, tickerOf, keyOf } from '../lib/markets.js';
 import { ENABLED } from '../lib/edition.js';
+import { shownSections } from '../lib/sections.js';
 
 translate();
 // Settings and data have a view of their own; the hash picks it.
@@ -334,6 +335,11 @@ $('eraseYes').addEventListener('click', async () => {
   if (reply.ok) {
     $('stock').hidden = true;
     $('picks').hidden = true;
+    // Settings are erased too: show the defaults again.
+    showSections(shownSections(ENABLED));
+    for (const radio of document.querySelectorAll('input[name=codes]')) radio.checked = radio.value === 'mxv';
+    $('usKey').replaceChildren();
+    $('sectionStatus').textContent = '';
     await header();
   }
 });
@@ -361,13 +367,28 @@ function showSections(ids) {
 
 // The boxes are never rebuilt after a save, so quick clicks cannot be overwritten by an older reply.
 async function saveSections(changed, ticked) {
+  // US stocks do nothing without a key: ask for it first, and tick the box once it is saved.
+  if (changed === 'us') $('usKey').replaceChildren();
+  if (changed === 'us' && ticked && !(await send({ type: 'keyStatus' })).data?.saved) {
+    const box = $('sections').querySelector('input[value=us]');
+    box.checked = false;
+    lockLast();
+    const card = el('section', 'keycard');
+    $('usKey').replaceChildren(card);
+    await keyCard(card, 'us', () => {
+      $('usKey').replaceChildren();
+      box.checked = true;
+      saveSections('us', true);
+    });
+    card.querySelector('input').focus();
+    return;
+  }
   lockLast();
   const ids = tickedSections();
   const reply = await send({ type: 'setSections', hidden: ENABLED.filter((id) => !ids.includes(id)) });
   if (!reply.ok) {
     $('sectionStatus').textContent = errorText(reply.error);
-    const hidden = (await chrome.storage.local.get('hiddenSections')).hiddenSections ?? [];
-    return showSections(ENABLED.filter((id) => !hidden.includes(id)));
+    return showSections(shownSections(ENABLED, (await chrome.storage.local.get('hiddenSections')).hiddenSections));
   }
   const alerts = (await chrome.storage.local.get('alerts')).alerts ?? {};
   const paused = !ticked && Object.keys(alerts).some((key) => marketOf(key).id === changed);
@@ -395,11 +416,11 @@ if (charted.includes(market)) {
   $('privacy').textContent = t(`privacy_${market}`);
   credit($('credit'), market);
 }
-await keyCard($('keyCard'), market, () => location.reload());
+if (!prefsView) await keyCard($('keyCard'), market, () => location.reload());
 
 $('settings').hidden = $('data').hidden = $('about').hidden = !prefsView;
 if (prefsView) {
-  for (const id of ['markets', 'tickers', 'exchange', 'gear', 'keyCard']) $(id).hidden = true;
+  for (const id of ['markets', 'tickers', 'exchange', 'gear']) $(id).hidden = true;
   $('title').textContent = t('settingsLink');
   $('back').textContent = `← ${t('back')}`;
   $('back').hidden = false;

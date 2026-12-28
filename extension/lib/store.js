@@ -1,8 +1,9 @@
 import { forget } from './secret.js';
+import { HIDDEN_BY_DEFAULT } from './sections.js';
 
 // Watchlist, quotes, alerts, holdings, source status: chrome.storage.local. History: IndexedDB.
 export const REFRESH_MINUTES = 5;
-const DEFAULTS = { watchlist: [], quotes: {}, sources: {}, history: {}, alerts: {}, holdings: {}, trades: {}, hiddenSections: [] };
+const DEFAULTS = { watchlist: [], quotes: {}, sources: {}, history: {}, alerts: {}, holdings: {}, trades: {}, hiddenSections: HIDDEN_BY_DEFAULT };
 
 export async function get(key) {
   const stored = (await chrome.storage.local.get(key))[key];

@@ -12,7 +12,7 @@ const urls = [];
 const event = (name) => ({ addListener: (f) => { listeners[name] = f; } });
 globalThis.chrome = {
   storage: { local: {
-    get: async (key) => structuredClone({ [key]: data[key] }),
+    get: async (keys) => structuredClone(Object.fromEntries([keys].flat().map((key) => [key, data[key]]))),
     set: async (values) => Object.assign(data, structuredClone(values)),
     remove: async (key) => { delete data[key]; },
   } },
@@ -60,6 +60,7 @@ test('a US alert waits 3 minutes per US alert', async () => {
   // 22:00 in Vietnam is 10:00 in New York.
   mock.timers.setTime(Date.parse('2026-12-23T10:00:00-05:00'));
   data.tiingoKey = 'k'.repeat(40);
+  data.hiddenSections = []; // US stocks were turned on
   data.alerts = { 'US:AAPL': { low: 1, high: null, checkedAt: Date.now() - 100_000 } };
   urls.length = 0;
   listeners.alarm({ name: 'alerts' });
@@ -69,6 +70,17 @@ test('a US alert waits 3 minutes per US alert', async () => {
   listeners.alarm({ name: 'alerts' });
   await settle();
   assert.equal(urls.length, 1);
+});
+
+test('US starts hidden, but stays shown for someone who already saved a key', async () => {
+  delete data.hiddenSections;
+  data.tiingoKey = 'k'.repeat(40);
+  await listeners.installed(); // the migration is the last listener registered
+  assert.deepEqual(data.hiddenSections, []);
+  delete data.hiddenSections;
+  delete data.tiingoKey;
+  await listeners.installed();
+  assert.equal(data.hiddenSections, undefined);
 });
 
 test('a hidden section is not contacted and raises no badge; at least one stays', async () => {
