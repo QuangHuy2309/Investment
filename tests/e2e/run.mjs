@@ -98,7 +98,9 @@ try {
   const popup = await open(`${base}/popup.html`, 404, 600);
   await popup.until(`!document.getElementById('empty').hidden`);
   await popup.shot('popup-empty');
-  assert.equal(await popup.run(`document.getElementById('unit').value`), lang === 'vi' ? 'VND' : 'USD');
+  const prefsPage = await open(`${base}/detail.html#settings`, 404, 1000);
+  await prefsPage.until(`document.getElementById('unit').options.length === 2`);
+  assert.equal(await prefsPage.run(`document.getElementById('unit').value`), lang === 'vi' ? 'VND' : 'USD');
   // Vietnamese steps read stored prices, so they run in VND.
   const useUnit = (value) => popup.run(`chrome.storage.local.set({ unit: '${value}' })`);
   await useUnit('VND');
@@ -120,24 +122,22 @@ try {
   await popup.shot('popup');
   step('popup shows price, change and source');
 
-  assert.equal(await popup.run(`document.querySelector('.coffee img').checkVisibility()`), false, 'QR hidden until opened');
-  await popup.run(`document.querySelector('.coffee summary').click()`);
-  await popup.until(`document.querySelector('.coffee img').naturalWidth > 0`);
-  assert.ok(await popup.run(`document.querySelector('.coffee img').alt.includes('VietQR')`), 'QR has a description');
-  await popup.until(`document.querySelector('.coffee img').getBoundingClientRect().bottom <= innerHeight + 1`);
-  const tall = await open(`${base}/popup.html`, 404, 1000);
-  await tall.run(`document.querySelector('.coffee summary').click()`);
-  await tall.until(`document.querySelector('.coffee img').naturalWidth > 0`);
-  await tall.shot('coffee');
-  await popup.run(`document.querySelector('.coffee summary').click()`);
-  step('buy me a coffee opens the QR');
+  assert.equal(await popup.run(`document.querySelectorAll('#unit, #lang, .coffee').length`), 0, 'popup holds no preferences');
+  assert.equal(await prefsPage.run(`document.querySelector('.coffee img').checkVisibility()`), false, 'QR hidden until opened');
+  await prefsPage.run(`document.querySelector('.coffee summary').click()`);
+  await prefsPage.until(`document.querySelector('.coffee img').naturalWidth > 0`);
+  assert.ok(await prefsPage.run(`document.querySelector('.coffee img').alt.includes('VietQR')`), 'QR has a description');
+  await prefsPage.shot('coffee');
+  step('buy me a coffee opens the QR in settings');
 
   const other = lang === 'vi' ? 'en' : 'vi';
-  const heading = () => popup.run(`document.querySelector('h1').textContent`);
+  const heading = () => prefsPage.run(`document.querySelector('h1').textContent`);
   const before = await heading();
-  await popup.run(`(() => { const s = document.getElementById('lang'); s.value = '${other}'; s.dispatchEvent(new Event('change')); })()`);
-  await popup.until(`document.documentElement.lang === '${other}' && document.querySelector('h1').textContent.length > 0`);
+  await prefsPage.run(`(() => { const s = document.getElementById('lang'); s.value = '${other}'; s.dispatchEvent(new Event('change')); })()`);
+  await prefsPage.until(`document.documentElement.lang === '${other}' && document.querySelector('h1').textContent.length > 0`);
   assert.notEqual(await heading(), before, 'language switches');
+  await popup.goto(`${base}/popup.html`);
+  await popup.until(`document.documentElement.lang === '${other}' && document.querySelectorAll('#list li').length === 3`);
   await popup.shot('popup-switched');
   await popup.run(`chrome.storage.local.set({ lang: '${lang}' })`);
   await popup.goto(`${base}/popup.html`);
@@ -264,16 +264,20 @@ try {
 
   await popup.goto(`${base}/popup.html`);
   await popup.until(`!!document.querySelector('#list li')`);
-  await popup.run(`document.querySelectorAll('#list li .bell')[1].click()`);
-  await popup.run(`(() => { const [qty, cost] = document.querySelectorAll('.alertform input'); qty.value = '10'; cost.value = '1'; document.querySelector('.alertform').requestSubmit(); })()`);
-  await popup.until(`/10 @ /.test(document.getElementById('list').textContent) && !document.querySelector('.alertform')`);
+  await popup.run(`document.querySelector('#list li .wallet').click()`);
+  const trade = (type, qty, price) => popup.run(`(() => { const form = document.querySelector('.ledger form'); form.elements.type.value = '${type}'; form.elements.type.dispatchEvent(new Event('change')); form.elements.qty.value = '${qty}'; form.elements.price.value = '${price}'; form.requestSubmit(); })()`);
+  await trade('buy', 12, 1);
+  await popup.until(`document.querySelectorAll('.ledger .trades li').length === 1`);
+  await trade('sell', 2, 3);
+  await popup.until(`document.querySelectorAll('.ledger .trades li').length === 2 && /10 @ /.test(document.getElementById('list').textContent)`);
   await popup.shot('holding');
   const backup = (await send(popup, { type: 'export' })).data;
-  assert.deepEqual(backup.holdings, { VNM: { qty: 10, cost: 1 } });
+  assert.deepEqual(backup.trades.VNM.map((x) => [x.type, x.qty, x.price]), [['buy', 12, 1], ['sell', 2, 3]]);
   await send(popup, { type: 'remove', symbol: 'VNM' });
   assert.deepEqual((await send(popup, { type: 'import', backup })).data, { added: 1, skipped: 0 });
-  assert.deepEqual((await send(popup, { type: 'export' })).data.holdings, backup.holdings);
-  step('holding shows gain; backup restores it');
+  // Trades outlive the removal, so the import leaves them alone.
+  assert.deepEqual((await send(popup, { type: 'export' })).data.trades, backup.trades);
+  step('trades show the holding and gain; removal and backup keep them');
 
   const picks = await open(`${base}/detail.html#picks`, 1150, 700);
   await picks.until(`!document.getElementById('picks').hidden`);
@@ -301,7 +305,7 @@ try {
   await useUnit('USD');
   await popup.goto(`${base}/popup.html`);
   const tab = (page, index) => page.run(`document.querySelectorAll('#markets button')[${index}].click()`);
-  await popup.until(`document.querySelectorAll('#markets button').length === 4`);
+  await popup.until(`document.querySelectorAll('#markets button').length === 5`);
   await tab(popup, 2);
   await popup.until(`document.querySelectorAll('#ready button').length === 8`);
   await popup.shot('crypto-empty');
@@ -353,7 +357,7 @@ try {
 
   // International tab. No Tiingo key exists here, so Tiingo replies are stubbed in the service worker.
   await popup.goto(`${base}/popup.html`);
-  await popup.until(`document.querySelectorAll('#markets button').length === 4`);
+  await popup.until(`document.querySelectorAll('#markets button').length === 5`);
   await tab(popup, 1);
   await popup.until(`!!document.getElementById('apiKey')`);
   assert.equal((await send(popup, { type: 'add', market: 'us', symbol: 'AAPL' })).error, 'no-key');
@@ -400,7 +404,7 @@ try {
 
   await useUnit('VND');
   await popup.goto(`${base}/popup.html`);
-  await popup.until(`document.querySelectorAll('#markets button').length === 4`);
+  await popup.until(`document.querySelectorAll('#markets button').length === 5`);
   await tab(popup, 3);
   await popup.until(`document.querySelectorAll('#ready button').length === 8`);
   for (const symbol of ['USD', 'XAU', 'KRW', 'SJC']) assert.equal((await send(popup, { type: 'add', market: 'fx', symbol })).ok, true, symbol);
@@ -411,10 +415,82 @@ try {
   assert.ok(rates.every((r) => !r.stale && !r.noRecentTrade));
   assert.ok(rates[3].quote.price > 50_000_000 && rates[3].quote.bid < rates[3].quote.price, 'SJC bar, sell above buy-back');
   await popup.shot('fx');
-  await popup.run(`(() => { const units = document.getElementById('unit'); units.value = 'USD'; units.dispatchEvent(new Event('change')); })()`);
+  await useUnit('USD');
+  await popup.goto(`${base}/popup.html`);
   await popup.until(`/1[.,]00/.test(document.querySelector('#list .price')?.textContent ?? '')`);
   await popup.shot('fx-usd');
   step('currencies and gold in VND, then in USD');
+
+  // Commodities: live World Bank workbook.
+  await useUnit('USD');
+  await popup.goto(`${base}/popup.html`);
+  await popup.until(`document.querySelectorAll('#markets button').length === 5`);
+  await tab(popup, 4);
+  await popup.until(`document.querySelectorAll('#ready button').length === 8 && document.getElementById('tickerList').options.length === 26`);
+  await popup.shot('commodity-empty');
+  // One typed by name, one by code.
+  const typedName = await popup.run(`[...document.getElementById('tickerList').options].find((o) => o.value === 'LRC').textContent`);
+  await popup.run(`document.getElementById('symbol').value = ${JSON.stringify(typedName)}; document.getElementById('add').requestSubmit()`);
+  await popup.until(`document.querySelectorAll('#list li').length === 1`);
+  assert.equal((await send(popup, { type: 'add', market: 'commodity', symbol: 'OIL_BRENT' })).ok, true);
+  assert.equal(await popup.run(`document.querySelector('#list .copy').dataset.code`), 'LRC');
+  await popup.goto(`${base}/popup.html`);
+  await popup.until(`document.querySelectorAll('#list li').length === 2`);
+  const goods = (await send(popup, { type: 'list', market: 'commodity' })).data;
+  assert.ok(goods.every((g) => g.quote.price > 0 && g.quote.unit && !g.stale && !g.noRecentTrade && g.status === 'active'), JSON.stringify(goods.map((g) => g.quote)));
+  assert.match(await popup.run(`document.getElementById('list').textContent`), /World Bank/);
+  assert.match(await popup.run(`document.getElementById('credit').textContent`), /CC BY 4\.0/);
+  console.log(`     ${(await popup.run(`[...document.querySelectorAll('#list li')].map((li) => li.innerText.replace(/\\n+/g, ' | '))`)).join('\n     ')}`);
+  await popup.shot('commodity');
+  const good = await open(`${base}/detail.html?s=COMMODITY:COFFEE_ROBUSTA`, 1000, 900);
+  await good.until(`document.querySelectorAll('#phases tr').length === 13`, 90);
+  assert.equal(await good.run(`document.querySelectorAll('#recent th').length`), 2);
+  assert.ok(await good.run(`document.querySelectorAll('#years tr').length`) > 60, 'history since 1960');
+  console.log(`     ${await good.run(`document.getElementById('quality').textContent`)}`);
+  console.log(`     ${await good.run(`document.getElementById('suggestion').innerText.replace(/\\n+/g, ' | ')`)}`);
+  await good.shot('commodity-detail');
+  const goodPicks = await open(`${base}/detail.html?m=commodity#picks`, 1150, 700);
+  await goodPicks.until(`document.querySelectorAll('#ranking tr').length === 3`, 90);
+  assert.equal(await goodPicks.run(`document.documentElement.scrollWidth > innerWidth`), false);
+  await goodPicks.shot('commodity-picks');
+  step('commodities: typed by name or code, code shown, monthly price with unit, history and ranking');
+
+  // Reference codes: MXV unless the international set is picked.
+  const codes = await open(`${base}/detail.html#settings`, 1000, 900);
+  await codes.until(`document.querySelector('input[name=codes][value=mxv]').checked`);
+  await codes.run(`document.querySelector('input[name=codes][value=intl]').click()`);
+  await codes.until(`chrome.storage.local.get('codes').then(({ codes }) => codes === 'intl')`);
+  await codes.shot('codes');
+  await popup.goto(`${base}/popup.html`);
+  await popup.until(`document.querySelector('#list .copy')?.dataset.code === 'RC'`);
+  await popup.run(`chrome.storage.local.set({ codes: 'mxv' })`);
+  step('commodity codes: MXV or international, chosen in settings');
+
+  // Settings: hide, keep data, show again; the last one cannot be unticked.
+  const prefs = await open(`${base}/detail.html#settings`, 1000, 700);
+  await prefs.until(`document.querySelectorAll('#sections input').length === 5`);
+  const click = (id) => prefs.run(`document.querySelector('#sections input[value=${id}]').click()`);
+  await click('commodity');
+  await prefs.until(`document.getElementById('sectionStatus') && chrome.storage.local.get('hiddenSections').then(({ hiddenSections }) => hiddenSections?.length === 1)`);
+  await popup.goto(`${base}/popup.html`);
+  await popup.until(`document.querySelectorAll('#markets button').length === 4`);
+  assert.deepEqual((await send(popup, { type: 'list', market: 'commodity' })).data, []);
+  await click('commodity');
+  await prefs.until(`chrome.storage.local.get('hiddenSections').then(({ hiddenSections }) => hiddenSections?.length === 0)`);
+  assert.equal((await send(popup, { type: 'list', market: 'commodity' })).data.length, 2, 'list survives hiding');
+  for (const id of ['vn', 'us', 'crypto', 'commodity']) {
+    await click(id);
+    await prefs.until(`!document.querySelector('#sections input[value=${id}]').checked`);
+  }
+  assert.equal(await prefs.run(`document.querySelector('#sections input[value=fx]').disabled`), true, 'last section stays');
+  await prefs.shot('settings');
+  await popup.goto(`${base}/popup.html`);
+  await popup.until(`document.getElementById('markets').hidden && document.querySelectorAll('#list li').length === 4`);
+  const onlyData = await open(`${base}/detail.html#data`, 1000, 600);
+  await onlyData.until(`document.querySelectorAll('#sections input').length === 5`);
+  assert.equal(await onlyData.run(`document.getElementById('picks').hidden`), true);
+  await send(popup, { type: 'setSections', hidden: [] });
+  step('settings: hide and show sections, data kept, one always shown');
 
   const settings = await open(`${base}/detail.html#data`, 1000, 500);
   await settings.until(`!!document.getElementById('erase')`);
@@ -426,23 +502,24 @@ try {
   assert.equal((await send(settings, { type: 'keyStatus' })).data.saved, false, 'erase removes the key');
   step('erase all leaves nothing');
 
-  // The public build: crypto only, whatever a page asks for.
+  // The public build: permitted sources only, whatever a page asks for.
   const publicDir = mkdtempSync(join(tmpdir(), 'vnstock-public-'));
   build(new URL('../../extension/', import.meta.url), pathToFileURL(`${publicDir}/`));
   const shipped = await call('Extensions.loadUnpacked', { path: publicDir });
   await sleep(1000);
   const pub = await open(`chrome-extension://${shipped.id}/ui/popup.html`, 404, 600);
   await pub.until(`document.querySelectorAll('#ready button').length === 8`);
-  assert.equal(await pub.run(`document.querySelectorAll('#markets button').length`), 2, 'coins and currencies only');
+  assert.equal(await pub.run(`document.querySelectorAll('#markets button').length`), 3, 'coins, currencies and commodities only');
   assert.equal((await send(pub, { type: 'add', market: 'vn', symbol: 'FPT' })).error, 'invalid-symbol');
   assert.equal((await send(pub, { type: 'add', market: 'us', symbol: 'AAPL' })).error, 'invalid-symbol');
   assert.equal((await send(pub, { type: 'add', market: 'crypto', symbol: 'BTC' })).ok, true);
+  assert.equal((await send(pub, { type: 'add', market: 'commodity', symbol: 'COPPER' })).ok, true);
   await pub.shot('public');
   rmSync(publicDir, { recursive: true, force: true });
-  step('public build offers crypto only');
+  step('public build offers only permitted sections');
 
   const hosts = [...new Set([...requests].filter((u) => u.startsWith('http')).map((u) => new URL(u).host))].sort();
-  assert.ok(hosts.every((h) => ['iboard-api.ssi.com.vn', 'iboard-query.ssi.com.vn', 'services.entrade.com.vn', 'community-api.coinmetrics.io', 'cdn.jsdelivr.net', 'vang.today'].includes(h)), String(hosts));
+  assert.ok(hosts.every((h) => ['iboard-api.ssi.com.vn', 'iboard-query.ssi.com.vn', 'services.entrade.com.vn', 'community-api.coinmetrics.io', 'cdn.jsdelivr.net', 'vang.today', 'www.worldbank.org', 'thedocs.worldbank.org'].includes(h)), String(hosts));
   step(`network: only ${hosts.join(', ')}`);
 
   // Offline failures above are expected network errors; anything else is a bug.

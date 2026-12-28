@@ -1,13 +1,17 @@
-import { $, t, el, button, fmt, send, errorText, translate, locale, currentMarket, marketTabs, credit, useMarket } from './common.js';
+import { $, t, el, button, fmt, send, errorText, translate, locale, currentMarket, marketTabs, credit, useMarket, goodNames, goodCode, goodRef, copyButton, unitLabel } from './common.js';
 import { keyCard } from './key.js';
 import { sparkline } from './charts.js';
 import { NAMES, POPULAR, LARGEST } from './tickers.js';
 import { MARKETS, tickerOf } from '../lib/markets.js';
-import { gain } from '../lib/holdings.js';
+import { gain, position, TRADE_TYPES } from '../lib/holdings.js';
 
 translate();
+$('gear').title = t('settingsLink');
+$('gear').setAttribute('aria-label', t('settingsLink'));
 const currency = new Intl.DisplayNames(locale, { type: 'currency' });
 NAMES.fx = Object.fromEntries(POPULAR.fx.map((code) => [code, code === 'SJC' || code === 'XAU' ? t(`gold_${code}`) : currency.of(code)]));
+NAMES.commodity = goodNames();
+const labelOf = (code) => (market === 'commodity' ? NAMES.commodity[code] ?? code : code);
 let market = await currentMarket();
 
 // What a stored price is multiplied by to show it in the chosen unit.
@@ -15,15 +19,18 @@ let factor = 1;
 
 function setup() {
   factor = useMarket(market);
-  marketTabs($('markets'), market, (id) => { market = id; setup(); render(); });
-  $('tickerList').replaceChildren(...[...POPULAR[market]].sort().map((code) => new Option(NAMES[market]?.[code] ?? '', code)));
+  marketTabs($('markets'), market, (id) => { market = id; setup(); render(); }, undefined, 'tab');
+  $('tickerList').replaceChildren(...[...POPULAR[market]].sort().map((code) => new Option(NAMES[market]?.[code] ?? '', (market === 'commodity' && goodRef(code)) || code)));
+  $('symbol').classList.toggle('free', market === 'commodity'); // names are typed as written
+  $('symbol').value = '';
   $('symbol').placeholder = t(`symbolHint_${market}`);
-  $('symbol').maxLength = market === 'vn' ? 3 : market === 'us' ? 7 : market === 'fx' ? 3 : 10;
-  $('advice').textContent = t(market === 'vn' ? 'advice' : market === 'fx' ? 'adviceFx' : 'adviceUsd');
-  const picks = $('links').querySelector('a');
+  $('symbol').maxLength = market === 'vn' || market === 'fx' ? 3 : market === 'us' ? 7 : market === 'crypto' ? 10 : 40;
+  $('advice').textContent = t({ vn: 'advice', fx: 'adviceFx', commodity: 'adviceCommodity' }[market] ?? 'adviceUsd');
+  const picks = $('picksLink');
   picks.href = `detail.html?m=${market}#picks`;
   picks.hidden = Boolean(MARKETS[market].noHistory);
   credit($('credit'), market);
+  $('refresh').textContent = t(`refresh_${market}`);
   $('error').textContent = '';
   $('list').replaceChildren();
   $('ready').replaceChildren();
@@ -43,7 +50,7 @@ async function add(symbol) {
 // An empty list offers the biggest names, one click each.
 function offer() {
   $('ready').replaceChildren(el('span', 'muted', t('quickAdd')), ...LARGEST[market].slice(0, 8).map((code) => {
-    const chip = button('', code, async () => {
+    const chip = button('', labelOf(code), async () => {
       chip.disabled = true;
       await add(code);
       chip.disabled = false;
@@ -102,7 +109,7 @@ function openForm(li, { type, symbol, names, saved, help, remove: label }) {
   const close = (form) => { form.nextSibling.remove(); form.remove(); };
   if (open) close(open);
   if (same) return;
-  const money = (name) => ['low', 'high', 'cost'].includes(name);
+  const money = (name) => ['low', 'high'].includes(name);
   const shown = (name) => {
     const value = saved?.[name];
     return value === null || value === undefined ? '' : String(money(name) ? Number((value * factor).toPrecision(8)) : value);
@@ -153,23 +160,95 @@ function rowButton(className, path, label, code, onClick) {
   return node;
 }
 
-function holdingLine(holding, price) {
-  if (!holding) return null;
-  let text = `${t('holding')} ${holding.qty} @ ${fmt.price(holding.cost)}`;
-  if (price === undefined) return el('div', 'alertline', text);
-  const { amount, ratio } = gain(holding, price);
-  const trend = amount > 0 ? 'up' : amount < 0 ? 'down' : 'flat';
-  return el('div', 'alertline', `${text} · `, el('span', `change ${trend}`, `${fmt.signed(amount)} (${fmt.percent(ratio)})`));
+const colored = (amount, content) =>
+  el('span', `change ${amount > 0 ? 'up' : amount < 0 ? 'down' : 'flat'}`, content);
+
+// Held quantity at its average cost, then what sales and dividends have brought in.
+function holdingLine(trades, price) {
+  if (!trades.length) return null;
+  const { qty, cost, realized, dividends } = position(trades);
+  const parts = [];
+  if (qty) {
+    parts.push(`${t('holding')} ${Number(qty.toPrecision(10))} @ ${fmt.price(cost)}`);
+    if (price !== undefined) {
+      const { amount, ratio } = gain({ qty, cost }, price);
+      parts.push(colored(amount, `${fmt.signed(amount)}${ratio === null ? '' : ` (${fmt.percent(ratio)})`}`));
+    }
+  }
+  if (realized) parts.push(el('span', '', `${t('tradeRealized')} `, colored(realized, fmt.signed(realized))));
+  if (dividends) parts.push(`${t('tradeDividends')} ${fmt.price(dividends)}`);
+  return parts.length ? el('div', 'alertline', ...parts.flatMap((part, i) => (i ? [' · ', part] : [part]))) : null;
 }
 
-function row({ symbol, exchange, quote, stale, status, noRecentTrade, alert, holding }) {
+function tradeText({ type, date, qty, price }) {
+  const value = type === 'dividend' ? fmt.price(price) : type === 'bonus' ? String(qty) : `${qty} @ ${fmt.price(price)}`;
+  return `${date ? fmt.date(date) : t('tradeOpening')} · ${t(`trade_${type}`)} ${value}`;
+}
+
+// The ledger under a row: every recorded trade, then a form for a new one. The same button closes it.
+function openTrades(li, symbol, trades) {
+  const open = li.querySelector('.alertform');
+  const same = open?.dataset.kind === 'trades';
+  const close = (panel) => { panel.nextSibling.remove(); panel.remove(); };
+  if (open) close(open);
+  if (same) return;
+  const panel = el('div', 'alertform ledger');
+  panel.dataset.kind = 'trades';
+  const save = async (message) => {
+    const reply = await send({ symbol, ...message });
+    showError(reply);
+    if (!reply.ok) return;
+    close(panel);
+    await render();
+    // Stay in the ledger: several trades are often entered one after another.
+    [...$('list').children].find((row) => row.dataset.key === symbol)?.querySelector('.wallet').click();
+  };
+  const list = el('ul', 'trades', ...trades.map((trade) => {
+    const drop = button('remove', '×', () => save({ type: 'removeTrade', id: trade.id }));
+    drop.setAttribute('aria-label', `${t('tradeRemove')} ${tradeText(trade)}`);
+    return el('li', '', el('span', '', tradeText(trade)), drop);
+  }));
+  const type = Object.assign(el('select', '', ...TRADE_TYPES.map((id) => new Option(t(`trade_${id}`), id))), { name: 'type', value: 'buy' });
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+  const date = Object.assign(el('input', ''), { type: 'date', name: 'date', value: today, max: today, required: true });
+  const number = (name) => Object.assign(el('input', ''), { type: 'number', step: 'any', min: '0', name, required: true });
+  const qty = number('qty');
+  const price = number('price');
+  const field = (key, input) => el('label', 'muted', el('span', '', t(key)), input);
+  const qtyField = field('holdQty', qty);
+  const priceField = field('tradePrice', price);
+  // A bonus has no price; a cash dividend is one amount.
+  const fit = () => {
+    qtyField.hidden = qty.disabled = type.value === 'dividend';
+    priceField.hidden = price.disabled = type.value === 'bonus';
+    priceField.firstChild.textContent = t(type.value === 'dividend' ? 'tradeAmount' : 'tradePrice');
+  };
+  type.addEventListener('change', fit);
+  const form = el('form', '', field('tradeType', type), field('tradeDate', date), qtyField, priceField, el('button', 'primary', t('save')));
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    // Typed money is in the shown unit.
+    save({ type: 'addTrade', trade: { type: type.value, date: date.value, qty: qty.value, price: Number(price.value) / factor } });
+  });
+  panel.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); close(panel); } });
+  panel.append(list, form);
+  li.append(panel, el('p', 'muted alerthelp', t(`holdHelp_${market}`)));
+  fit();
+  type.focus();
+}
+
+function row({ symbol, exchange, quote, stale, status, noRecentTrade, alert, trades }) {
   const li = el('li', stale ? 'stale' : '');
   li.dataset.key = symbol;
   const code = tickerOf(symbol);
-  const link = MARKETS[market].noHistory ? el('span', 'symbol', code)
-    : Object.assign(el('a', 'symbol', code), { href: `detail.html?s=${encodeURIComponent(symbol)}`, target: '_blank' });
+  const name = labelOf(code);
+  const goods = market === 'commodity';
+  const link = MARKETS[market].noHistory ? el('span', 'symbol', name)
+    : Object.assign(el('a', 'symbol', name), { href: `detail.html?s=${encodeURIComponent(symbol)}`, target: '_blank' });
   link.title = NAMES[market]?.[code] ?? t('details');
-  const head = el('div', 'head', link, el('span', 'chip', exchange === 'unknown' ? NAMES[market]?.[code] ?? '' : exchange));
+  // Goods are led by their name, so their code sits on the second line.
+  const head = el('div', 'head', link, goods ? null : copyButton(code),
+    goods ? null : el('span', 'chip', exchange === 'unknown' ? NAMES[market]?.[code] ?? '' : exchange));
   const figures = el('div', 'figures');
   if (quote) {
     figures.append(el('span', 'price', fmt.price(quote.price)));
@@ -178,37 +257,38 @@ function row({ symbol, exchange, quote, stale, status, noRecentTrade, alert, hol
       figures.append(el('span', `change ${trend}`, `${fmt.signed(quote.change)} (${fmt.percent(quote.changePct / 100)})`));
     }
   }
-  const ring = rowButton('remove bell', BELL, t('alert'), code, () => openForm(li, {
+  const ring = rowButton('remove bell', BELL, t('alert'), name, () => openForm(li, {
     type: 'setAlert', symbol, saved: alert, help: t(`alertHelp_${market}`), remove: t('alertDelete'),
     names: { low: 'alertFrom', high: 'alertTo', move: 'alertMove' },
   }));
-  const wallet = rowButton('remove bell', WALLET, t('holding'), code, () => openForm(li, {
-    type: 'setHolding', symbol, saved: holding, help: t(`holdHelp_${market}`), remove: t('holdDelete'),
-    names: { qty: 'holdQty', cost: 'holdCost' },
-  }));
+  const wallet = rowButton('remove bell wallet', WALLET, t('holding'), name, () => openTrades(li, symbol, trades));
   const x = button('remove', '×', () => remove(li, symbol));
-  x.setAttribute('aria-label', `${t('remove')} ${code}`);
-  head.append(figures, ring, wallet, x);
+  x.setAttribute('aria-label', `${t('remove')} ${name}`);
+  head.append(figures);
 
   const flags = el('div', 'flags',
     status === 'unavailable' ? el('span', 'badge warn', `⚠ ${t('unavailable')}`) : null,
     noRecentTrade && status !== 'unavailable' ? el('span', 'badge warn', `⚠ ${t('noRecentTrade')}`) : null,
     stale && status === 'stale' ? el('span', 'badge warn', `⚠ ${t('stale')}`) : null);
-  const meta = quote
+  const meta = quote && goods ? `${unitLabel(quote.unit)} · ${t('monthlyAverage')} · ${fmt.monthYear(quote.barDate)} · World Bank`
+    : quote
     ? `${quote.bid ? `${t('sellPrice')} · ${t('buyBack', fmt.price(quote.bid))}` : t(market === 'crypto' ? 'latest' : market === 'fx' ? 'dailyRate' : 'delayed')} · ${quote.barTime ? fmt.time(quote.barTime) : fmt.date(quote.barDate)} · ${quote.source.toUpperCase()}`
     : t('noPrice');
-  let mini = null;
+  let spark = null, moved = null;
   if (quote?.monthDates?.length > 1) {
     const move = quote.month.at(-1) / quote.month[0] - 1;
-    const label = t('monthMove', fmt.percent(move));
+    const label = t(MARKETS[market].monthly ? 'yearMove' : 'monthMove', fmt.percent(move));
     const trend = move > 0 ? 'up' : move < 0 ? 'down' : 'flat';
-    mini = el('div', `mini ${trend}`, sparkline(quote.month, quote.monthDates, `${code}: ${label}`), el('span', '', label));
+    spark = el('span', `mini ${trend}`, sparkline(quote.month, quote.monthDates, `${name}: ${label}`, true));
+    moved = el('span', `move ${trend}`, label);
   }
-  const metaLine = el('div', 'muted', meta);
+  const metaLine = el('div', 'muted meta', goods && goodRef(code) ? copyButton(goodRef(code), true) : null, meta);
   if (quote) metaLine.title = `${t('fetchedAt')} ${fmt.time(quote.fetchedAt)}`;
+  // The buttons share the month figure's place and show on hover or keyboard focus.
+  const second = el('div', 'second', spark, metaLine, el('div', 'end', moved, el('span', 'acts', ring, wallet, x)));
   const line = el('div', 'alertline');
   showAlert(line, alert);
-  li.append(...[head, mini, flags, metaLine, holdingLine(holding, quote?.bid ?? quote?.price), line].filter(Boolean));
+  li.append(...[head, second, flags, holdingLine(trades, quote?.bid ?? quote?.price), line].filter(Boolean));
   return li;
 }
 
@@ -233,8 +313,9 @@ async function render() {
 $('add').addEventListener('submit', async (event) => {
   event.preventDefault();
   const submit = event.target.querySelector('button');
+  const field = $('symbol');
   submit.disabled = true;
-  if (await add($('symbol').value)) $('symbol').value = '';
+  if (await add(market === 'commodity' ? goodCode(field.value, NAMES.commodity) : field.value)) field.value = '';
   submit.disabled = false;
 });
 

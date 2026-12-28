@@ -1,6 +1,8 @@
+import { forget } from './secret.js';
+
 // Watchlist, quotes, alerts, holdings, source status: chrome.storage.local. History: IndexedDB.
 export const REFRESH_MINUTES = 5;
-const DEFAULTS = { watchlist: [], quotes: {}, sources: {}, history: {}, alerts: {}, holdings: {} };
+const DEFAULTS = { watchlist: [], quotes: {}, sources: {}, history: {}, alerts: {}, holdings: {}, trades: {}, hiddenSections: [] };
 
 export async function get(key) {
   const stored = (await chrome.storage.local.get(key))[key];
@@ -75,5 +77,6 @@ export async function eraseAll() {
     tx.objectStore('prices').clear();
     tx.objectStore('events').clear();
   });
+  await forget();
   await chrome.storage.local.clear();
 }

@@ -147,3 +147,14 @@ test('SJC gold: sell is the price, buy is the bid, other codes are not its own',
     globalThis.fetch = original;
   }
 });
+
+test('a price that is infinite, zero or negative is never accepted', async () => {
+  stored({ tiingoKey: 'k'.repeat(40) });
+  const row = { date: '2026-12-23', adjOpen: 10, adjHigh: 11, adjLow: 9, adjClose: 10, adjVolume: 1 };
+  for (const bad of [{ adjLow: -1 }, { adjOpen: 0 }, { adjHigh: '1e999' }, { adjVolume: -1 }]) {
+    reply([{ ...row, ...bad }]);
+    await assert.rejects(tiingo.daily('AAPL', 0, 1), kind('bad-payload'), JSON.stringify(bad));
+  }
+  reply([{ tngoLast: '1e999', timestamp: '2026-12-24T16:00:00-05:00' }]);
+  assert.deepEqual(await tiingo.intraday('AAPL'), []);
+});

@@ -84,9 +84,9 @@ function quantile(sorted, q) {
   return sorted[i] + ((sorted[i + 1] ?? sorted[i]) - sorted[i]) * (at - i);
 }
 
-// Buy zone: the cheaper part of the last 60 sessions. Sell zone: that price moved by the middle half
+// Buy zone: the cheaper part of the last `zoneRows` rows. Sell zone: that price moved by the middle half
 // of what the window did in past years. A statistic of the past, not a forecast.
-function priceZones(rows, ends, window) {
+function priceZones(rows, ends, window, zoneRows) {
   const moves = [];
   for (const year of new Set([...ends.keys()].map((i) => Math.floor(i / 12)))) {
     const buy = year * 12 + window.buy - 1;
@@ -95,14 +95,14 @@ function priceZones(rows, ends, window) {
   }
   if (moves.length < 3) return null;
   moves.sort((a, b) => a - b);
-  const closes = rows.slice(-60).map((r) => r.close).sort((a, b) => a - b);
+  const closes = rows.slice(-zoneRows).map((r) => r.close).sort((a, b) => a - b);
   const buy = { low: quantile(closes, 0.1), high: quantile(closes, 0.35) };
   const move = { low: quantile(moves, 0.25), high: quantile(moves, 0.75) };
   const mid = (buy.low + buy.high) / 2;
   return { buy, sell: { low: mid * (1 + move.low), high: mid * (1 + move.high) }, move, years: moves.length };
 }
 
-export function suggest(rows, today) {
+export function suggest(rows, today, { zoneRows = 60, trendRows = 200 } = {}) {
   const returns = monthlyReturns(rows, today);
   if (returns.length < 12) return { refusal: 'short-history', months: returns.length, needed: 12 };
   const list = phases(returns);
@@ -113,17 +113,19 @@ export function suggest(rows, today) {
     const lowest = Math.min(...window.months.map((m) => RANK.indexOf(list[m - 1].confidence)));
     confidence = view === 'year' ? 'low' : RANK[lowest];
   }
-  const recent = rows.slice(-200);
-  const trend = recent.length < 200 ? null
-    : rows.at(-1).close >= recent.reduce((a, r) => a + r.close, 0) / 200 ? 'above' : 'below';
+  const recent = rows.slice(-trendRows);
+  const trend = recent.length < trendRows ? null
+    : rows.at(-1).close >= recent.reduce((a, r) => a + r.close, 0) / trendRows ? 'above' : 'below';
   return {
     view,
     phases: list,
     window,
+    // No window because there is no month to step out in, not because none rises.
+    allUp: list.every((p) => p.direction === 'up'),
     confidence,
     backtest: view === 'year' ? null : backtest(returns, monthEnds(rows, today)),
     trend,
-    zones: window ? priceZones(rows, monthEnds(rows, today), window) : null,
+    zones: window ? priceZones(rows, monthEnds(rows, today), window, zoneRows) : null,
     returns,
     from: rows[0].date,
     months: returns.length,

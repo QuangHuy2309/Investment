@@ -22,7 +22,7 @@ async function history(symbol) {
     const close = Number(day.prices?.[type]?.sell);
     const bid = Number(day.prices?.[type]?.buy);
     const time = Date.parse(day.date) / 1000;
-    if (!(close > 0) || !(bid > 0) || !Number.isFinite(time)) throw new SourceError('bad-payload');
+    if (![close, bid].every((n) => n > 0 && Number.isFinite(n)) || !/^\d{4}-\d{2}-\d{2}$/.test(day.date) || !Number.isFinite(time)) throw new SourceError('bad-payload');
     return { time, date: day.date, open: close, high: close, low: close, close, bid, volume: 0 };
   });
   if (!bars.length) throw new SourceError('bad-payload');

@@ -4,11 +4,13 @@ import { cpSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // Crypto: Coin Metrics, CC BY-NC 4.0. Currencies and metals: fawazahmed0/exchange-api, CC0.
+// Commodities: World Bank commodity price data, CC BY 4.0.
 // Add a market here only with written permission for its source
 // (specs/002-multi-market-editions/research.md).
 export const PUBLIC = {
   crypto: { hosts: ['https://community-api.coinmetrics.io'], drop: ['ssi.js', 'dnse.js', 'tiingo.js'] },
   fx: { hosts: ['https://cdn.jsdelivr.net'], drop: ['vangtoday.js'] },
+  commodity: { hosts: ['https://www.worldbank.org', 'https://thedocs.worldbank.org'], drop: [] },
 };
 
 export function build(source, target) {
@@ -27,9 +29,11 @@ export function build(source, target) {
   });
   // No stocks and no SJC gold ship in the public build, so its texts must not promise them.
   const texts = {
-    en: { appName: 'Coin & Currency Watchlist', symbolHint_fx: 'e.g. USD, XAU (gold)',
+    en: { appName: 'Coin, Currency & Commodity Watchlist', symbolHint_fx: 'e.g. USD, XAU (gold)',
+      refresh_fx: 'Prices every 60 minutes; the source changes once a day. Alerts checked every 30 seconds.',
       adviceFx: 'Reference prices in {unit}, updated daily. XAU, XAG: world price per lượng (37.5 g).' },
-    vi: { appName: 'Theo dõi coin & ngoại tệ', symbolHint_fx: 'VD: USD, XAU (vàng)',
+    vi: { appName: 'Theo dõi coin, ngoại tệ, hàng hóa', symbolHint_fx: 'VD: USD, XAU (vàng)',
+      refresh_fx: 'Giá cập nhật mỗi 60 phút; nguồn đổi mỗi ngày một lần. Cảnh báo kiểm tra mỗi 30 giây.',
       adviceFx: 'Giá tham khảo theo {unit}, cập nhật mỗi ngày. XAU, XAG: giá thế giới theo lượng.' },
   };
   for (const [lang, changed] of Object.entries(texts)) {

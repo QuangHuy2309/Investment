@@ -12,11 +12,10 @@
       <img src="../icons/icon48.png" alt="" width="32" height="32">
       <h1 id="title"></h1>
       <span id="exchange" class="chip"></span>
-      <nav id="tickers" aria-label="tickers"></nav>
-      <select id="unit"></select>
-      <select id="lang"></select>
+      <a id="gear" class="iconlink" href="detail.html#settings"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></a>
     </header>
     <div id="markets" class="segmented tabs" role="group"></div>
+    <nav id="tickers" aria-label="tickers"></nav>
     <p id="error" role="alert"></p>
     <section class="card keycard" id="keyCard" hidden></section>
 
@@ -39,7 +38,7 @@
           </div>
         </details>
       </div>
-      <p class="muted" id="picksHint"></p>
+      <details class="how"><summary data-i18n="howRanking"></summary><p class="muted" id="picksHint"></p></details>
       <p id="picksStatus" role="status"></p>
       <div class="scroll"><table id="ranking"></table></div>
       <p class="notice" data-i18n="adviceFull"></p>
@@ -71,17 +70,48 @@
       </section>
 
       <section class="card" id="yearsCard" hidden>
-        <h2 data-i18n="yearsTitle"></h2>
-        <div class="scroll"><table id="years" class="heat"></table></div>
+        <details>
+          <summary data-i18n="yearsTitle"></summary>
+          <div class="scroll"><table id="years" class="heat"></table></div>
+        </details>
       </section>
 
       <section class="card">
         <details>
-          <summary data-i18n="recentTitle"></summary>
+          <summary id="recentTitle" data-i18n="recentTitle"></summary>
           <div class="scroll"><table id="recent"></table></div>
         </details>
       </section>
     </div>
+
+    <section class="card" id="settings">
+      <h2 data-i18n="settingsTitle"></h2>
+      <p class="muted" data-i18n="settingsHint"></p>
+      <div id="sections" class="sections"></div>
+      <p id="sectionStatus" role="status"></p>
+      <h2 class="sub" data-i18n="refreshTitle"></h2>
+      <dl id="schedule" class="schedule"></dl>
+      <p class="muted" data-i18n="refreshHint"></p>
+      <h2 class="sub" data-i18n="codesTitle"></h2>
+      <div class="choices">
+        <label class="choice">
+          <span><input type="radio" name="codes" value="mxv"> <strong data-i18n="codes_mxv"></strong></span>
+          <span data-i18n="codesPro_mxv"></span>
+          <span data-i18n="codesCon_mxv"></span>
+        </label>
+        <label class="choice">
+          <span><input type="radio" name="codes" value="intl"> <strong data-i18n="codes_intl"></strong></span>
+          <span data-i18n="codesPro_intl"></span>
+          <span data-i18n="codesCon_intl"></span>
+        </label>
+      </div>
+      <p class="muted" data-i18n="codesHint"></p>
+      <h2 class="sub" data-i18n="preferences"></h2>
+      <div class="actions">
+        <select id="unit"></select>
+        <select id="lang"></select>
+      </div>
+    </section>
 
     <section class="card" id="data">
       <h2 data-i18n="dataTitle"></h2>
@@ -101,12 +131,14 @@
       <p id="dataStatus" role="status"></p>
     </section>
     <p id="credit" class="note"></p>
+    <div id="about">
     <p class="note"><span data-i18n="feedback"></span> <a href="mailto:lqhuy2309@gmail.com" target="_blank">lqhuy2309@gmail.com</a></p>
     <details class="coffee">
       <summary data-i18n="coffee"></summary>
       <p class="muted" data-i18n="coffeeText"></p>
       <img src="coffee-qr.png" width="200" alt="">
     </details>
+    </div>
   </main>
   <script type="module" src="detail.js"></script>
 </body>
